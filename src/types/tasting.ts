@@ -192,6 +192,17 @@ export interface ConclusionData {
   note: string;
 }
 
+/** Шесть осей структурного профиля (движок W34CALC) — те же ключи, что и в ProfileAxisKey. */
+export type PalateAxisKey = 'acidity' | 'tannins' | 'body' | 'fruit' | 'minerality' | 'sweetness';
+
+/**
+ * «По ощущениям» (v24): личный слой дегустатора поверх машинного расчёта осей.
+ * Вариант А: значения НЕ входят в математику паспорта (кольцо, BLIC, score100
+ * считаются от дескрипторов как раньше) — это честное сравнение «глаз против
+ * движка». Отсутствующий ключ = ось считается движком без переопределения.
+ */
+export type PalateOverrides = Partial<Record<PalateAxisKey, number>>;
+
 /** Данные раздела «Медиа». */
 export interface MediaData {
   /** Ассоциативный образ (свободный текст). */
@@ -228,6 +239,8 @@ export interface TastingRecord {
   palate: PalateData;
   conclusion: ConclusionData;
   media: MediaData;
+  /** Ощущения дегустатора 0–10 по осям (v24, вариант А: не влияет на математику). */
+  palateOverrides: PalateOverrides;
   photos: PhotoAttachment[];
 }
 
@@ -306,6 +319,7 @@ export function createEmptyTasting(mode: TastingMode = 'wset3', taster = ''): Ta
       note: '',
     },
     media: { image: '', emojis: [], gastronomy: [], notes: '' },
+    palateOverrides: {},
     photos: [],
   };
 }

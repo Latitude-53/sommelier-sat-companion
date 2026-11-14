@@ -356,6 +356,22 @@ function sanitizeEye(eye: TastingRecord['eye'] | undefined): TastingRecord['eye'
   };
 }
 
+/** v24 «по ощущениям»: кламп 0–10 с шагом 0.1; произвольные ключи отбрасываются. */
+const PALATE_AXIS_KEYS = ['acidity', 'tannins', 'body', 'fruit', 'minerality', 'sweetness'] as const;
+
+function sanitizePalateOverrides(v: unknown): TastingRecord['palateOverrides'] {
+  const out: TastingRecord['palateOverrides'] = {};
+  if (!v || typeof v !== 'object') return out;
+  const obj = v as Record<string, unknown>;
+  for (const key of PALATE_AXIS_KEYS) {
+    const raw = obj[key];
+    if (typeof raw === 'number' && Number.isFinite(raw)) {
+      out[key] = Math.round(Math.min(10, Math.max(0, raw)) * 10) / 10;
+    }
+  }
+  return out;
+}
+
 function sanitizeConclusion(c: TastingRecord['conclusion'] | undefined): TastingRecord['conclusion'] {
   const base = c ?? createEmptyTasting().conclusion;
   return {
@@ -449,9 +465,12 @@ function normalizeRecord(r: TastingRecord): TastingRecord {
     media: {
       image: safeStr(r.media?.image),
       emojis: Array.isArray(r.media?.emojis) ? r.media.emojis : [],
-      gastronomy: Array.isArray(r.media?.gastronomy) ? r.media.gastronomy : [],
+      gastronomy: Array.isArray(r.media?.gastronomy)
+        ? [...new Set(r.media.gastronomy.map((g) => (typeof g === 'string' ? g.trim() : '')).filter(Boolean))]
+        : [],
       notes: safeStr(r.media?.notes),
     },
+    palateOverrides: sanitizePalateOverrides(r.palateOverrides),
     photos: sanitizePhotos(r.photos),
   };
 }

@@ -143,8 +143,8 @@ export function buildDigest(record: TastingRecord): Digest {
     ['Интенсивность', T(label(INTENSITY_OPTS, nose.intensity))],
     ['Развитие', T(label(DEVELOPMENT_OPTS, nose.development))],
     ['Ароматы', aromasLine(record)],
-    ['Фруктовость (сенсорная сила P_F)', `${profile.axes.find((a) => a.key === 'fruit')?.value ?? 0}/10`],
-    ['Минеральность (сенсорная сила P_F)', `${profile.axes.find((a) => a.key === 'minerality')?.value ?? 0}/10`],
+    ['Фруктовость (сенсорная сила P_F)', axisFeelLine(record, profile, 'fruit')],
+    ['Минеральность (сенсорная сила P_F)', axisFeelLine(record, profile, 'minerality')],
     ['Сложность (энтропия Шеннона)', `H=${profile.complexity.entropy.toFixed(2)} · ${profile.complexity.families} ${T('сем.')} — ${T(profile.complexity.label)}`],
   ];
   if (nose.note) nosePairs.push(['Заметки', nose.note]);
@@ -194,7 +194,13 @@ export function buildDigest(record: TastingRecord): Digest {
   if (record.media.gastronomy.length) mediaPairs.push(['Гастрономия', record.media.gastronomy.join(', ')]);
   if (record.media.notes) mediaPairs.push(['Заметки', record.media.notes]);
 
-  const profileLines = profile.axes.map((a) => `${T(a.label)}: ${a.value.toFixed(1)}/10 (${formatContribs(profile, a.key)})`);
+  const profileLines = profile.axes.map((a) => {
+    const feel = record.palateOverrides?.[a.key];
+    const val = typeof feel === 'number'
+      ? `${feel.toFixed(1)} ${T('по ощущениям')} · ${T('расчёт')} ${a.value.toFixed(1)}`
+      : a.value.toFixed(1);
+    return `${T(a.label)}: ${val}/10 (${formatContribs(profile, a.key)})`;
+  });
 
   return { title, subtitle, meta, eye: eyePairs, nose: nosePairs, palate: palatePairs, conclusion: conclusionPairs, media: mediaPairs, profile, serving, profileLines };
 }
@@ -203,4 +209,13 @@ function formatContribs(profile: StructuralProfile, key: string): string {
   const axis = profile.axes.find((a) => a.key === key);
   if (!axis) return '';
   return axis.contributions.map((c) => `${T(c.label)} ${c.delta >= 0 ? '+' : ''}${c.delta}`).join(' · ') || T('база');
+}
+
+/** v24: значение оси с ощущением дегустатора — обе цифры, если они расходятся. */
+function axisFeelLine(record: TastingRecord, profile: StructuralProfile, key: string): string {
+  const machine = profile.axes.find((a) => a.key === key)?.value ?? 0;
+  const feel = record.palateOverrides?.[key as keyof TastingRecord['palateOverrides']];
+  return typeof feel === 'number'
+    ? `${feel.toFixed(1)}/10 (${T('расчёт')} ${machine.toFixed(1)})`
+    : `${machine.toFixed(1)}/10`;
 }

@@ -1,4 +1,5 @@
-import { Image, PenLine, UtensilsCrossed, X } from 'lucide-react';
+import { useState } from 'react';
+import { Image, PenLine, Plus, UtensilsCrossed, X } from 'lucide-react';
 import type { MediaData, TastingRecord } from '@/types/tasting';
 import type { PhotoRole } from '@/types/wset';
 import { PHOTO_ROLE_LABELS } from '@/lib/catalog';
@@ -25,6 +26,17 @@ export function MediaSection({
   const media = record.media;
   const { t } = useLang();
   const moodboard = record.photos.find((ph) => ph.role === 'moodboard') ?? null;
+
+  /* v24-фикс: своя пара добавляется не только по Enter (на мобильных
+     виртуальных клавиатурах «Готово»/IME-композиция часто не отдаёт честный
+     keydown), а через настоящую форму с явной кнопкой «Добавить». */
+  const [pairDraft, setPairDraft] = useState('');
+  const addPair = () => {
+    const v = pairDraft.trim();
+    if (!v) return;
+    onPatch({ gastronomy: [...new Set([...media.gastronomy, v])] });
+    setPairDraft('');
+  };
 
   const toggleFrom = (list: string[], item: string): string[] =>
     list.includes(item) ? list.filter((i) => i !== item) : [...list, item];
@@ -110,22 +122,30 @@ export function MediaSection({
             </button>
           ))}
         </div>
-        <div className="flex gap-2">
+        <form
+          className="flex gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            addPair();
+          }}
+        >
           <input
             type="text"
+            value={pairDraft}
+            data-testid="gastro-input"
+            onChange={(e) => setPairDraft(e.target.value)}
             placeholder={T('Своя пара: каре ягнёнка в травах…')}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                const v = (e.target as HTMLInputElement).value.trim();
-                if (v) {
-                  onPatch({ gastronomy: [...new Set([...media.gastronomy, v])] });
-                  (e.target as HTMLInputElement).value = '';
-                }
-              }
-            }}
             className="flex-1 h-11 px-3.5 rounded-xl bg-cellar-deep border border-hairline text-sm focus:border-gold focus:outline-none"
           />
-        </div>
+          <button
+            type="submit"
+            data-testid="gastro-add"
+            disabled={!pairDraft.trim()}
+            className="inline-flex items-center gap-1 h-11 px-3.5 rounded-xl border border-gold/50 bg-gold/10 text-gold-soft text-[12.5px] font-semibold transition disabled:opacity-40 disabled:pointer-events-none"
+          >
+            <Plus size={14} /> {T('Добавить')}
+          </button>
+        </form>
         {media.gastronomy.length > 0 && (
           <div className="flex flex-wrap gap-1.5 mt-2">
             {media.gastronomy

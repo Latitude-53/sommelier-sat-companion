@@ -1052,6 +1052,20 @@ Object.assign(EN_MAP, {
   'Гастрономические пары': 'Food pairings',
   'Ассоциативный образ': 'Associative image',
   'Своя пара: каре ягнёнка в травах…': 'Own pairing: herb-crusted rack of lamb…',
+  /* ── v24: «по ощущениям» + фикс гастрономии ── */
+  'Добавить': 'Add',
+  'По ощущениям': 'By feel',
+  'ощущение': 'feel',
+  'расчёт': 'calc',
+  'к расчёту': 'vs calc',
+  'Вернуть расчёт': 'Reset to calc',
+  'Тяни прямо по бару': 'Drag right on the bar',
+  'Сбросить ощущения': 'Reset feel values',
+  'Твоя цифра поверх расчёта: математика паспорта не трогается':
+    'Your felt value over the computed one: the passport math stays untouched',
+  'по ощущениям': 'by feel',
+  'жирная цифра — по ощущениям, риска — расчёт движка':
+    'bold value — by feel, the tick — engine calc',
   'Свободные заметки': 'Free notes',
   'Всё, что не влезло в шкалы: контекст, компания, погода, минеральные акценты…':
     'Everything that didn’t fit the scales: context, company, weather, mineral accents…',

@@ -42,7 +42,7 @@ import {
   saveTasting as dbSave,
   type AppSettings,
 } from '@/db';
-import type { CustomAroma } from '@/types/tasting';
+import type { CustomAroma, PalateAxisKey, PalateOverrides } from '@/types/tasting';
 import { uuid } from '@/lib/uuid';
 import { normalizeRecord } from '@/lib/migrate';
 import { computeStructuralProfile, faultAnalysisOf, type StructuralProfile } from '@/engine/structuralProfile';
@@ -58,6 +58,8 @@ export type TastingAction =
   | { type: 'patch-palate'; patch: Partial<PalateData> }
   | { type: 'patch-conclusion'; patch: Partial<ConclusionData> }
   | { type: 'patch-media'; patch: Partial<MediaData> }
+  | { type: 'patch-palate-override'; key: PalateAxisKey; value: number | null }
+  | { type: 'clear-palate-overrides' }
   | { type: 'set-balance-verdict'; verdict: 'balanced' | 'unbalanced' | null }
   | { type: 'toggle-balance-issue'; issue: string }
   | { type: 'add-photo'; photo: PhotoAttachment }
@@ -153,6 +155,17 @@ export function tastingReducer(state: TastingRecord, action: TastingAction): Tas
       return withFaultLifecycle(state, touch({ ...state, conclusion: { ...state.conclusion, ...action.patch } }));
     case 'patch-media':
       return touch({ ...state, media: { ...state.media, ...action.patch } });
+
+    /* v24 «по ощущениям»: личный слой поверх расчёта (вариант А — математика
+       не трогается). value null — вернуть ось машинному расчёту. */
+    case 'patch-palate-override': {
+      const next: PalateOverrides = { ...(state.palateOverrides ?? {}) };
+      if (action.value === null) delete next[action.key];
+      else next[action.key] = Math.round(Math.min(10, Math.max(0, action.value)) * 10) / 10;
+      return touch({ ...state, palateOverrides: next });
+    }
+    case 'clear-palate-overrides':
+      return touch({ ...state, palateOverrides: {} });
 
     case 'set-balance-verdict': {
       // ЯДРО ФИКСА STALE-STATE: выбор «сбалансированное» атомарно чистит причины.

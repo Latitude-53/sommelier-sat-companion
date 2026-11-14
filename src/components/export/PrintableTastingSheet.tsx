@@ -131,20 +131,33 @@ export function PrintableTastingSheet({
         <div className="p-card">
           <div className="p-flex">
             <div className="p-bars">
-              <SensoryBarsPrint axes={d.profile.axes} />
+              <SensoryBarsPrint axes={d.profile.axes} overrides={record.palateOverrides ?? {}} />
             </div>
             <div className="p-grow">
               <table className="p-table">
                 <tbody>
-                  {d.profile.axes.map((a) => (
-                    <tr key={a.key}>
-                      <th>{T(a.label)}</th>
-                      <td>
-                        <b className="p-num">{a.value.toFixed(1)}</b>
-                        <span className="p-muted"> · {a.contributions.map((c) => `${T(c.label)} ${c.delta >= 0 ? '+' : ''}${c.delta.toFixed(1)}`).join(', ') || T('база')}</span>
-                      </td>
-                    </tr>
-                  ))}
+                  {d.profile.axes.map((a) => {
+                    const feel = record.palateOverrides?.[a.key];
+                    const contribs = a.contributions.map((c) => `${T(c.label)} ${c.delta >= 0 ? '+' : ''}${c.delta.toFixed(1)}`).join(', ') || T('база');
+                    return (
+                      <tr key={a.key}>
+                        <th>{T(a.label)}</th>
+                        <td>
+                          {typeof feel === 'number' ? (
+                            <>
+                              <b className="p-num">{feel.toFixed(1)}</b>
+                              <span className="p-muted"> · {T('расчёт')} {a.value.toFixed(1)} · {contribs}</span>
+                            </>
+                          ) : (
+                            <>
+                              <b className="p-num">{a.value.toFixed(1)}</b>
+                              <span className="p-muted"> · {contribs}</span>
+                            </>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

@@ -114,7 +114,7 @@ function AppShell() {
     const onKey = (e: KeyboardEvent): void => {
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
       const el = e.target as HTMLElement | null;
-      if (el?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+      if (el?.closest?.('input, textarea, select, [contenteditable="true"], [role="slider"]')) return;
       if (document.querySelector('[role="dialog"], [data-modal-open="true"]')) return;
       gotoSection(e.key === 'ArrowRight' ? 1 : -1);
     };

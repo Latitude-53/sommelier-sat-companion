@@ -8,7 +8,7 @@
  * Инлайновые стили, сенсорная лента профиля, сжатые фото data-URL.
  * Открывается офлайн в любом браузере.
  */
-import type { TastingRecord } from '@/types/tasting';
+import type { TastingRecord, PalateOverrides } from '@/types/tasting';
 import { T, getTrLang } from '@/lib/tr';
 import type { ProfileAxis } from '@/engine/structuralProfile';
 import type { Digest } from './digest';
@@ -52,16 +52,28 @@ function shortDate(iso: string): string {
 
 /** Сенсорная лента строкой: бары по всем осям, отсутствие данных —
  *  честные пунктирные прочерки «н/о» на своих строках. */
-function sensoryBarsHtml(allAxes: ProfileAxis[]): string {
+function sensoryBarsHtml(allAxes: ProfileAxis[], overrides: PalateOverrides): string {
   const row = (a: ProfileAxis): string => {
     const label = esc(T(a.label));
-    if (a.contributions.length === 0) {
+    const feel = overrides[a.key];
+    const hasFeel = typeof feel === 'number';
+    if (a.contributions.length === 0 && !hasFeel) {
       return `<div class="brow brow-na"><span class="bl">${label}</span><span class="btrack-na"></span><span class="bna">${esc(T('н/о'))}</span></div>`;
     }
-    const val = Math.max(0, Math.min(10, a.value));
-    return `<div class="brow"><span class="bl">${label}</span><span class="btrack"><span class="bfill" style="width:${(val * 10).toFixed(1)}%"></span><span class="bticks"></span></span><span class="bval">${val.toFixed(1)}</span></div>`;
+    const shown = hasFeel ? (feel as number) : a.value;
+    const val = Math.max(0, Math.min(10, shown));
+    const tick = hasFeel && a.contributions.length > 0
+      ? `<span class="btick" style="left:calc(${(Math.max(0, Math.min(10, a.value)) * 10).toFixed(1)}% - 1px)"></span>`
+      : '';
+    const valCell = hasFeel && a.contributions.length > 0
+      ? `<b>${val.toFixed(1)}</b><i>${esc(T('расчёт'))} ${a.value.toFixed(1)}</i>`
+      : val.toFixed(1);
+    return `<div class="brow"><span class="bl">${label}</span><span class="btrack"><span class="bfill" style="width:${(val * 10).toFixed(1)}%"></span><span class="bticks"></span>${tick}</span><span class="bval">${valCell}</span></div>`;
   };
-  return `<div class="bars">${allAxes.map(row).join('')}</div>`;
+  const legend = Object.keys(overrides).length > 0
+    ? `<p class="bars-legend">${esc(T('жирная цифра — по ощущениям, риска — расчёт движка'))}</p>`
+    : '';
+  return `<div class="bars">${allAxes.map(row).join('')}${legend}</div>`;
 }
 
 function discSvg(record: TastingRecord, size = 34): string {
@@ -263,12 +275,15 @@ export function buildStandaloneHtml(record: TastingRecord, d: Digest, theme: Car
   td { padding:3.5px 0; }
   .viz { display:flex; gap:26px; align-items:center; justify-content:center; flex-wrap:wrap; margin:4px 0; }
   .bars { flex:1; min-width:280px; max-width:430px; }
-  .brow { display:grid; grid-template-columns:118px 1fr 40px; gap:10px; align-items:center; padding:4px 0; }
+  .brow { display:grid; grid-template-columns:118px 1fr 58px; gap:10px; align-items:center; padding:4px 0; }
   .bl { font-size:12.5px; color:#55504a; font-weight:600; }
   .btrack { position:relative; display:block; height:10px; border-radius:999px; background:#f3efe6; border:1px solid #ddd6c8; }
   .bfill { position:absolute; top:0; bottom:0; left:0; border-radius:999px; background:linear-gradient(90deg,#8a1f2b,#b3524a); }
   .bticks { position:absolute; inset:0; border-radius:999px; background:repeating-linear-gradient(90deg, rgba(29,26,21,.10) 0 1px, transparent 1px 10%); }
-  .bval { font-size:12.5px; font-weight:700; color:#8a1f2b; text-align:right; font-variant-numeric:tabular-nums; }
+  .bval { font-size:12.5px; font-weight:700; color:#8a1f2b; text-align:right; font-variant-numeric:tabular-nums; line-height:1.2; }
+  .bval i { display:block; font-style:normal; font-weight:400; font-size:9px; color:#9a937f; }
+  .btick { position:absolute; top:-2px; bottom:-2px; width:2px; border-radius:1px; background:#1d1a15; opacity:.55; }
+  .bars-legend { font-size:9px; color:#9a937f; margin:4px 0 0; }
   .brow-na .bl { color:#9a937f; font-weight:500; }
   .btrack-na { display:block; height:10px; border-radius:999px; border:1px dashed #cfc7b2; }
   .bna { font-size:10.5px; color:#9a937f; font-style:italic; text-align:right; }
@@ -318,8 +333,15 @@ ${CARD_CSS}
 
   <h2>${esc(T('Структурный профиль (0–10)'))}</h2>
   <div class="card"><div class="viz">
-    ${sensoryBarsHtml(d.profile.axes)}
-    <div style="flex:1;min-width:260px">${table(d.profile.axes.map((a) => [T(a.label), `${a.value.toFixed(1)}/10 — ${a.contributions.map((c) => `${esc(T(c.label))} ${c.delta >= 0 ? '+' : ''}${c.delta}`).join(', ') || T('база')}`] as [string, string]))}</div>
+    ${sensoryBarsHtml(d.profile.axes, record.palateOverrides ?? {})}
+    <div style="flex:1;min-width:260px">${table(d.profile.axes.map((a) => {
+      const feel = (record.palateOverrides ?? {})[a.key];
+      const contribs = a.contributions.map((c) => `${esc(T(c.label))} ${c.delta >= 0 ? '+' : ''}${c.delta}`).join(', ') || T('база');
+      const val = typeof feel === 'number'
+        ? `${feel.toFixed(1)}/10 (${esc(T('расчёт'))} ${a.value.toFixed(1)})`
+        : `${a.value.toFixed(1)}/10`;
+      return [T(a.label), `${val} — ${contribs}`] as [string, string];
+    }))}</div>
   </div></div>
 
   <h2>${esc(T('Итог'))} · BLIC</h2>

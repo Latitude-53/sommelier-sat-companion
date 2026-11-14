@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, ClipboardCopy, Dices, Info, Radar, Thermometer, Wine } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { AlertTriangle, ClipboardCopy, Dices, Info, MoveHorizontal, Radar, Thermometer, Wine } from 'lucide-react';
 import { Badge } from '@/components/common/Badge';
 import { Button } from '@/components/common/Button';
 import { SectionCard } from '@/components/common/SectionCard';
@@ -17,6 +17,7 @@ import {
 } from '@/engine/narrativeGenerator';
 import { calculateWineLifeArc } from '@/engine/wineLifeArc';
 import { splitAxesByAssessment, AXIS_SHORT_RU, type ProfileAxis, type ProfileAxisKey } from '@/engine/structuralProfile';
+import type { PalateAxisKey, PalateOverrides } from '@/types/tasting';
 import { FRESH_REGISTER_HINTS, FRESH_REGISTER_LABELS } from '@/engine/aromaEngine';
 import { FAULT_TYPE_OPTS, BLIC_KEYS, QUALITY_OPTS } from '@/lib/catalog';
 import { useLang } from '@/lib/i18n';
@@ -24,65 +25,255 @@ import { T } from '@/lib/tr';
 
 /** Строки расчёта (v17, вариант C «Силуэт+расчёт»): тот же ранжированный
  *  порядок, что у кольца — сильнейшая ось сверху, честный 0.0 и «н/о» внизу.
- *  Тап по оценённой строке раскрывает золотой хвост вкладов движка. */
-function ProfileRows({ axes }: { axes: ProfileAxis[] }) {
+ *  Тап по оценённой строке раскрывает золотой хвост вкладов движка.
+ *
+ *  v24 «по ощущениям»: под каждой осью чип «По ощущениям» — личная цифра
+ *  дегустатора 0–10. Вариант А: пользовательское значение НЕ входит в
+ *  математику (кольцо/BLIC/score100 считаются от дескрипторов как раньше);
+ *  бар показывает ощущение, тонкая риска — расчёт машины, панель показывает
+ *  дельту. «н/о»-оси тоже можно оценить ощущением (машина молчит — ты нет).
+ *
+ *  v24.1 «бар вместо чужеродного слайдера»: нативный <input type="range">
+ *  убран — значение правится ПРЯМО НА ОРИГИНАЛЬНОМ баре строки. Чип «По
+ *  ощущениям» работает как «похожий выпадающий»: открыл режим — и тянешь
+ *  золотую метку по той же дорожке (pointer-drag, touch-none), клавиатура
+ *  (←/→/Home/End) и role="slider" сохранены. Стилистика баров не меняется:
+ *  тот же градиент, риска расчёта машины, пунктир «н/о». */
+function ProfileRows({
+  axes,
+  overrides,
+  onOverride,
+}: {
+  axes: ProfileAxis[];
+  overrides: PalateOverrides;
+  onOverride: (key: PalateAxisKey, value: number | null) => void;
+}) {
   useLang();
   const [openKey, setOpenKey] = useState<ProfileAxisKey | null>(null);
+  const [feelKey, setFeelKey] = useState<PalateAxisKey | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const barRef = useRef<HTMLSpanElement | null>(null);
   const slots = rankAxesForDisplay(axes);
+
+  /* v24.1: дробь 0–10 из X-координаты — правим прямо по оригинальному бару. */
+  const feelFromX = (clientX: number): number => {
+    const el = barRef.current;
+    if (!el) return 0;
+    const r = el.getBoundingClientRect();
+    const raw = ((clientX - r.left) / Math.max(1, r.width)) * 10;
+    return Math.round(Math.min(10, Math.max(0, raw)) * 10) / 10;
+  };
+
   return (
     <div className="flex flex-col justify-center">
       {slots.map((s) => {
         const a = s.axis;
+        const feel = overrides[a.key];
+        const hasFeel = typeof feel === 'number';
+        const editing = feelKey === a.key && hasFeel;
+        const barVal = hasFeel ? (feel as number) : s.dead ? 0 : a.value;
+        const showDelta = hasFeel && s.assessed && Math.abs((feel as number) - a.value) >= 0.05;
+        const rowCls = `w-full grid grid-cols-[106px_1fr_56px] items-center gap-2.5 py-[7px] text-left ${s.assessed && !editing ? 'cursor-pointer rounded-lg hover:bg-white/[0.025] transition-colors' : 'cursor-default'}`;
+
+        /* v24.1: дорожка — ОРИГИНАЛЬНЫЙ бар строки. В режиме редактирования
+           она же ползунок: pointer-drag (touch-none), клавиатура ←/→/Home/End,
+           role="slider". Стиль дорожки не меняется: тот же градиент, риска
+           расчёта машины, пунктир «н/о»; поверх — золотая метка дегустатора. */
+        const barCell = (
+          <span
+            ref={editing ? barRef : undefined}
+            data-testid={`feel-bar-${a.key}`}
+            role={editing ? 'slider' : undefined}
+            tabIndex={editing ? 0 : undefined}
+            aria-valuemin={editing ? 0 : undefined}
+            aria-valuemax={editing ? 10 : undefined}
+            aria-valuenow={editing ? (feel as number) : undefined}
+            aria-label={editing ? T('По ощущениям') : undefined}
+            onPointerDown={
+              editing
+                ? (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const el = e.currentTarget as HTMLElement;
+                    el.setPointerCapture(e.pointerId);
+                    el.focus();
+                    setDragging(true);
+                    onOverride(a.key, feelFromX(e.clientX));
+                  }
+                : undefined
+            }
+            onPointerMove={
+              editing && dragging ? (e) => onOverride(a.key, feelFromX(e.clientX)) : undefined
+            }
+            onPointerUp={editing ? () => setDragging(false) : undefined}
+            onPointerCancel={editing ? () => setDragging(false) : undefined}
+            onKeyDown={
+              editing
+                ? (e) => {
+                    const v = feel as number;
+                    const step = (nv: number): void => {
+                      e.preventDefault();
+                      onOverride(a.key, Math.round(Math.min(10, Math.max(0, nv)) * 10) / 10);
+                    };
+                    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') step(v - 0.1);
+                    else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') step(v + 0.1);
+                    else if (e.key === 'Home') step(0);
+                    else if (e.key === 'End') step(10);
+                  }
+                : undefined
+            }
+            className={`relative h-[10px] rounded-full block ${
+              s.dead && !hasFeel
+                ? 'border border-dashed border-hairline bg-transparent'
+                : 'bg-surface-2 border border-hairline'
+            } ${editing ? 'border-gold/70 cursor-ew-resize touch-none select-none' : ''}`}
+            title={editing ? T('Тяни прямо по бару') : s.assessed ? undefined : T('не оценивалось')}
+          >
+            {(hasFeel || !s.dead) && (
+              <span
+                className={`absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-garnet to-gold ${dragging ? '' : 'transition-all duration-700'}`}
+                style={{ width: `${Math.min(10, Math.max(0, barVal)) * 10}%` }}
+              />
+            )}
+            {(hasFeel || !s.dead) && (
+              <span
+                className="absolute inset-0 rounded-full pointer-events-none"
+                style={{ background: 'repeating-linear-gradient(90deg, rgba(237,231,219,.14) 0 1px, transparent 1px 10%)' }}
+                aria-hidden
+              />
+            )}
+            {/* v24: риска расчёта машины поверх барa ощущения */}
+            {hasFeel && s.assessed && (
+              <span
+                className="absolute -inset-y-[3px] w-[2px] rounded-full pointer-events-none"
+                style={{ left: `calc(${Math.min(10, Math.max(0, a.value)) * 10}% - 1px)`, background: 'rgba(237,231,219,.9)' }}
+                aria-hidden
+              />
+            )}
+            {/* v24.1: золотая метка дегустатора — ползунок на дорожке */}
+            {hasFeel && (
+              <span
+                className={`absolute top-1/2 w-[13px] h-[13px] rounded-full border-2 pointer-events-none ${dragging ? '' : 'transition-[left] duration-200'}`}
+                style={{
+                  left: `${Math.min(10, Math.max(0, feel as number)) * 10}%`,
+                  transform: 'translate(-50%, -50%)',
+                  background: '#1a1408',
+                  borderColor: '#e5c179',
+                  boxShadow: editing ? '0 0 0 4px rgba(229,193,121,.2)' : '0 1px 3px rgba(0,0,0,.55)',
+                }}
+                aria-hidden
+              />
+            )}
+          </span>
+        );
+
+        const rowInner = (
+          <>
+            <span
+              className={`text-[12.5px] font-semibold truncate flex items-center gap-1 ${s.assessed ? 'text-ink' : 'text-ink-faint'}`}
+              title={T(a.label)}
+            >
+              {T(AXIS_SHORT_RU[a.key] ?? a.label)}
+              {s.assessed && <Tooltip text={axisHint(a.key)} />}
+            </span>
+            {barCell}
+            <span className="text-right leading-tight">
+              {hasFeel ? (
+                <>
+                  <b data-testid={`feel-value-${a.key}`} className="tnum text-[13.5px] font-bold text-gold-soft">
+                    {(feel as number).toFixed(1)}
+                  </b>
+                  {s.assessed && (
+                    <i className="block tnum text-[9px] text-ink-faint not-italic opacity-80">
+                      {T('расчёт')} {a.value.toFixed(1)}
+                    </i>
+                  )}
+                </>
+              ) : s.dead ? (
+                <i
+                  className={`text-[11px] italic ${s.assessed ? 'text-[#8a9284] font-semibold' : 'text-ink-faint'}`}
+                  title={s.assessed ? undefined : T(MISSING_HINTS[a.key] ?? 'шкала во «Рте»')}
+                >
+                  {s.tag ?? T('н/о')}
+                </i>
+              ) : (
+                <b className="tnum text-[13.5px] font-bold text-gold-soft">{s.tag}</b>
+              )}
+            </span>
+          </>
+        );
+
         return (
           <div key={a.key}>
-            <button
-              type="button"
-              onClick={() => s.assessed && setOpenKey(openKey === a.key ? null : a.key)}
-              aria-expanded={s.assessed ? openKey === a.key : undefined}
-              className={`w-full grid grid-cols-[106px_1fr_56px] items-center gap-2.5 py-[7px] text-left ${s.assessed ? 'cursor-pointer rounded-lg hover:bg-white/[0.025] transition-colors' : 'cursor-default'}`}
-            >
-              <span
-                className={`text-[12.5px] font-semibold truncate flex items-center gap-1 ${s.assessed ? 'text-ink' : 'text-ink-faint'}`}
-                title={T(a.label)}
+            {editing ? (
+              /* Режим редактирования: строка — div (бар ловит pointer,
+                 тап по подписи не переключает вклады движка). */
+              <div className={rowCls}>{rowInner}</div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => s.assessed && setOpenKey(openKey === a.key ? null : a.key)}
+                aria-expanded={s.assessed ? openKey === a.key : undefined}
+                className={rowCls}
               >
-                {T(AXIS_SHORT_RU[a.key] ?? a.label)}
-                {s.assessed && <Tooltip text={axisHint(a.key)} />}
-              </span>
-              <span
-                className={`relative h-[10px] rounded-full block ${
-                  s.dead
-                    ? 'border border-dashed border-hairline bg-transparent'
-                    : 'bg-surface-2 border border-hairline'
+                {rowInner}
+              </button>
+            )}
+            {/* Чип «По ощущениям» — «похожий выпадающий»: открыл режим — правь бар. */}
+            <div className="flex justify-end -mt-0.5 pb-1 pr-[2px]">
+              <button
+                type="button"
+                data-testid={`feel-chip-${a.key}`}
+                title={T('Твоя цифра поверх расчёта: математика паспорта не трогается')}
+                onClick={() => {
+                  if (feelKey === a.key) {
+                    setFeelKey(null);
+                  } else {
+                    if (!hasFeel) onOverride(a.key, s.dead ? 5 : a.value);
+                    setFeelKey(a.key);
+                  }
+                }}
+                className={`inline-flex items-center gap-1 px-2 py-[3px] rounded-full text-[10px] border transition ${
+                  hasFeel
+                    ? 'border-gold/60 bg-gold/12 text-gold-soft font-semibold'
+                    : 'border-hairline text-ink-faint opacity-75 hover:opacity-100 hover:text-ink-dim'
                 }`}
-                title={s.assessed ? undefined : T('не оценивалось')}
               >
-                {!s.dead && (
-                  <span
-                    className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-garnet to-gold transition-all duration-700"
-                    style={{ width: `${Math.min(10, Math.max(0, a.value)) * 10}%` }}
-                  />
-                )}
-                {!s.dead && (
-                  <span
-                    className="absolute inset-0 rounded-full pointer-events-none"
-                    style={{ background: 'repeating-linear-gradient(90deg, rgba(237,231,219,.14) 0 1px, transparent 1px 10%)' }}
-                    aria-hidden
-                  />
-                )}
-              </span>
-              <span className="text-right leading-tight">
-                {s.dead ? (
-                  <i
-                    className={`text-[11px] italic ${s.assessed ? 'text-[#8a9284] font-semibold' : 'text-ink-faint'}`}
-                    title={s.assessed ? undefined : T(MISSING_HINTS[a.key] ?? 'шкала во «Рте»')}
+                {T('По ощущениям')}
+                {hasFeel && <b className="tnum">{(feel as number).toFixed(1)}</b>}
+              </button>
+            </div>
+            {editing && (
+              <div className="rise-in flex flex-wrap items-center gap-x-3 gap-y-1.5 pb-2.5 pl-[2px] pr-[2px]">
+                <span className="inline-flex items-center gap-1 text-[10.5px] text-ink-faint">
+                  <MoveHorizontal size={12} className="text-gold-soft" />
+                  {T('Тяни прямо по бару')}
+                </span>
+                <span className="tnum text-[11px] text-ink-dim whitespace-nowrap">
+                  {T('ощущение')} <b className="text-gold-soft">{(feel as number).toFixed(1)}</b>
+                  {' · '}
+                  {T('расчёт')} <span className="text-ink-faint">{s.assessed ? a.value.toFixed(1) : '—'}</span>
+                </span>
+                {showDelta && (
+                  <b
+                    className={`tnum text-[10.5px] whitespace-nowrap ${(feel as number) > a.value ? 'text-sage-juicy' : 'text-[#e8b3ac]'}`}
                   >
-                    {s.tag ?? T('н/о')}
-                  </i>
-                ) : (
-                  <b className="tnum text-[13.5px] font-bold text-gold-soft">{s.tag}</b>
+                    {(feel as number) > a.value ? '+' : '−'}
+                    {Math.abs((feel as number) - a.value).toFixed(1)} {T('к расчёту')}
+                  </b>
                 )}
-              </span>
-            </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onOverride(a.key, null);
+                    setFeelKey(null);
+                  }}
+                  className="text-[10.5px] text-ink-faint hover:text-ink underline underline-offset-2 whitespace-nowrap"
+                >
+                  {T('Вернуть расчёт')}
+                </button>
+              </div>
+            )}
             {openKey === a.key && s.assessed && (
               <div className="flex flex-wrap gap-1.5 pb-2.5 pl-[2px]">
                 {a.contributions.map((c, i) => (
@@ -346,7 +537,7 @@ function SubmissionSheet() {
 
 /** Итоговый дашборд: радар, вклады осей, BLIC, нарратив, аномалии, советы. */
 export function SummarySection() {
-  const { record, profile, anomalies, serving, storageKb, isPro } = useTasting();
+  const { record, profile, anomalies, serving, storageKb, isPro, dispatch } = useTasting();
 
   const { lang, t } = useLang();
   const toast = useToast();
@@ -386,7 +577,22 @@ export function SummarySection() {
   return (
     <div className="space-y-4">
       {/* Радар + вклады осей */}
-      <SectionCard title={isPro ? 'Живой структурный профиль' : 'Структурный профиль'} subtitle="Шесть осей 0–10 · композитный расчёт из всех разделов">
+      <SectionCard
+        title={isPro ? 'Живой структурный профиль' : 'Структурный профиль'}
+        subtitle="Шесть осей 0–10 · композитный расчёт из всех разделов"
+        badge={
+          Object.keys(record.palateOverrides ?? {}).length > 0 ? (
+            <button
+              type="button"
+              data-testid="feel-reset-all"
+              onClick={() => dispatch({ type: 'clear-palate-overrides' })}
+              className="text-[10.5px] text-ink-faint hover:text-ink underline underline-offset-2 whitespace-nowrap"
+            >
+              {T('Сбросить ощущения')}
+            </button>
+          ) : undefined
+        }
+      >
         {/* Двойной балл Паркера: сегодня → зенит — только Сомелье Pro (v10).
             WSET запрещает численные баллы на экзамене. */}
         {isPro && (
@@ -441,7 +647,11 @@ export function SummarySection() {
             )}
           </div>
           {/* Строки расчёта: ранжированный список осей с раскрывающимися вкладами. */}
-          <ProfileRows axes={profile.axes} />
+          <ProfileRows
+            axes={profile.axes}
+            overrides={record.palateOverrides ?? {}}
+            onOverride={(key, value) => dispatch({ type: 'patch-palate-override', key, value })}
+          />
         </div>
       </SectionCard>
 

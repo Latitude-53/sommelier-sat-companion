@@ -298,7 +298,7 @@ function normalizeMedia(mRaw: unknown): MediaData {
   return {
     image: str(mRaw.image).slice(0, 2000),
     emojis: arr(mRaw.emojis).filter((e): e is string => typeof e === 'string').slice(0, 12),
-    gastronomy: arr(mRaw.gastronomy).filter((g): g is string => typeof g === 'string').slice(0, 24),
+    gastronomy: [...new Set(arr(mRaw.gastronomy).filter((g): g is string => typeof g === 'string').map((g) => g.trim()).filter(Boolean))].slice(0, 24),
     notes: str(mRaw.notes).slice(0, 8000),
   };
 }
@@ -350,6 +350,21 @@ export function normalizeRecord(raw: unknown, fallbackTaster = ''): TastingRecor
     palate: normalizePalate(raw.palate),
     conclusion: normalizeConclusion(raw.conclusion),
     media: normalizeMedia(raw.media),
+    palateOverrides: normalizePalateOverrides(raw.palateOverrides),
     photos: normalizePhotos(raw.photos),
   };
+}
+
+/** v24 «по ощущениям»: кламп 0–10 (шаг 0.1), посторонние ключи отбрасываются. */
+function normalizePalateOverrides(raw: unknown): TastingRecord['palateOverrides'] {
+  const out: TastingRecord['palateOverrides'] = {};
+  if (!isObj(raw)) return out;
+  const keys = ['acidity', 'tannins', 'body', 'fruit', 'minerality', 'sweetness'] as const;
+  for (const k of keys) {
+    const v = (raw as Record<string, unknown>)[k];
+    if (typeof v === 'number' && Number.isFinite(v)) {
+      out[k] = Math.round(Math.min(10, Math.max(0, v)) * 10) / 10;
+    }
+  }
+  return out;
 }
