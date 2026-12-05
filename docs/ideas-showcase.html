@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дизайн-лаборатория печати · v4-кандидаты</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#efe9db;--card:#fffefb;--ink:#1b1712;--dim:#776d5c;--accent:#8a2f39;--hair:#ccc4b4}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.45}
+.wrap{max-width:1080px;margin:0 auto;padding:34px 22px 60px}
+.hero{text-align:center;padding:26px 10px 8px}
+.kicker{font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--accent);font-weight:700}
+h1{font-family:Georgia,'Times New Roman',serif;font-size:40px;line-height:1.1;margin:12px 0 10px}
+.lead{max-width:660px;margin:0 auto 6px;color:var(--dim);font-size:15px}
+.lead b{color:var(--ink)}
+.toc{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:22px 0 8px}
+.toc a{display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border:1px solid var(--hair);border-radius:99px;background:var(--card);color:var(--ink);text-decoration:none;font-size:13px}
+.toc b{font-family:ui-monospace,monospace;color:var(--accent)}
+.note-toc{font-size:12.5px;color:var(--dim);margin:10px 0 26px}
+.idea{display:grid;grid-template-columns:300px 1fr;gap:22px;background:var(--card);border:1px solid var(--hair);border-radius:10px;padding:24px;margin-bottom:22px}
+.idea.star{border-color:#d9b0a8;box-shadow:0 3px 18px rgba(138,47,57,.07)}
+.no{font-family:ui-monospace,monospace;font-size:26px;color:var(--accent);font-weight:700}
+.no .st{font-size:15px;vertical-align:6px}
+.meta h2{font-family:Georgia,serif;font-size:23px;margin:4px 0 10px;line-height:1.15}
+.what{font-size:13.5px;color:var(--dim);margin-bottom:14px}
+.row{display:flex;gap:8px;align-items:baseline;font-size:12.5px;margin-top:7px}
+.row i{font-style:normal;color:var(--dim);white-space:nowrap}
+.chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:11.5px;font-weight:700}
+.chip.low{background:#e7e9d8;color:#5d6b34}
+.chip.mid{background:#f0e3c8;color:#8a6a1f}
+.mock{background:#fffdf7;border:1px solid var(--hair);border-radius:8px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:12px;justify-content:center;min-width:0}
+.mock svg{max-width:440px;height:auto}
+.mflex{flex-direction:row;gap:26px}
+.mcap{font-size:12px;color:var(--dim);text-align:center;max-width:520px;font-style:italic}
+.pcorner{width:100%;max-width:430px;background:#fffefb;border:1px solid var(--hair);padding:20px 22px 0;position:relative;box-shadow:0 3px 14px rgba(27,23,18,.08)}
+.pkick{font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.pname{font-family:Georgia,serif;font-size:26px;font-weight:700;margin-top:6px}
+.pdeck{font-family:Georgia,serif;font-style:italic;color:var(--dim);font-size:13px;margin-top:3px}
+.waxw{position:relative;height:118px}
+.waxw svg{position:absolute;right:34px;bottom:-14px;filter:drop-shadow(0 4px 7px rgba(99,32,42,.35))}
+.waxc{position:absolute;left:2px;bottom:16px;font-size:11.5px;color:var(--dim);max-width:210px}
+.bsheet{width:100%;max-width:430px;display:flex;background:#fffefb;border:1px solid var(--hair);box-shadow:0 3px 14px rgba(27,23,18,.08)}
+.band{width:10px;flex:none}
+.bbody{padding:14px 18px 16px}
+.bkick{font-size:8.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.bname{font-family:Georgia,serif;font-size:22px;font-weight:700;margin-top:5px}
+.bdeck{font-family:Georgia,serif;font-style:italic;color:var(--dim);font-size:12.5px;margin-top:3px}
+.bfacts{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-top:10px;border-top:1px solid var(--hair);padding-top:7px}
+.bscale{display:flex;gap:10px;align-items:flex-end}
+.bsc{text-align:center;font-size:10.5px;color:var(--dim)}
+.bsc i{display:block;width:44px;height:26px;border:1px solid var(--hair);margin-bottom:4px}
+.bsc.cur{color:var(--ink);font-weight:600}
+.bsc.cur i{outline:2px solid var(--accent);outline-offset:2px}
+.bsc b{color:var(--accent);font-size:9.5px}
+.fm{width:100%;max-width:430px;background:#fffefb;border:1px solid var(--hair);padding:14px 16px;display:flex;gap:16px;align-items:center;box-shadow:0 3px 14px rgba(27,23,18,.08)}
+.ftxt{flex:1;font-size:12px;line-height:1.4}
+.ftxt span{font-size:10.5px;color:var(--dim)}
+.fqr{display:flex;gap:9px;align-items:center}
+.qrs{width:74px;height:74px;border:1px solid var(--hair)}
+.fqr em{font-size:10px;color:var(--dim);font-style:normal;line-height:1.35}
+.plw{width:100%;max-width:430px}
+.pls{display:flex}
+.plc{flex:1;text-align:center;background:#fffefb;border:1px solid var(--hair);border-top:none;padding:7px 2px 6px}
+.plc i{display:block;height:20px;margin:0 4px 5px;border:1px solid rgba(27,23,18,.18)}
+.plc b{display:block;font-family:ui-monospace,monospace;font-size:9.5px;font-weight:600}
+.plc span{font-size:9px;color:var(--dim)}
+.pol{background:#fff;padding:10px 10px 12px;box-shadow:0 4px 16px rgba(27,23,18,.18);transform:rotate(var(--rot));width:190px;position:relative}
+.pol::before{content:"";position:absolute;top:-7px;left:50%;width:64px;height:15px;transform:translateX(-50%) rotate(-1.5deg);background:rgba(214,196,150,.55)}
+.pol svg{display:block;width:100%;height:150px}
+.pol figcaption{font-family:Georgia,serif;font-style:italic;font-size:13px;margin-top:9px;text-align:center}
+.pol figcaption span{font-size:10.5px;color:var(--dim)}
+.rleg{display:flex;gap:16px;font-size:11.5px;color:var(--dim);flex-wrap:wrap;justify-content:center}
+.rleg i{display:inline-block;width:16px;height:4px;border-radius:2px;vertical-align:2px;margin-right:6px}
+.gg{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.ggc{width:88px;text-align:center;padding:10px 4px 8px;background:#fffefb;border:1px solid var(--hair);border-radius:6px}
+.ggc svg{width:44px;height:44px}
+.ggc span{display:block;font-size:10.5px;color:var(--dim);margin-top:4px}
+.cellar{width:100%;max-width:440px;background:#fffefb;border:1px solid var(--hair);box-shadow:0 3px 14px rgba(27,23,18,.08);padding:22px 26px 18px;text-align:center}
+.ckick{font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.ctitle{font-family:Georgia,serif;font-size:44px;font-weight:700;line-height:1.05;margin:8px 0 4px}
+.cstats{font-size:11.5px;color:var(--dim);letter-spacing:.08em;margin-bottom:14px}
+.shelf{width:100%;height:auto;display:block;margin-bottom:10px}
+.cleg{display:flex;gap:14px;justify-content:center;font-size:10.5px;color:var(--dim);flex-wrap:wrap}
+.cleg i{display:inline-block;width:11px;height:11px;border-radius:2px;vertical-align:-1px;margin-right:5px}
+.lps{background:#fffefb;border:1px solid var(--hair);box-shadow:0 2px 10px rgba(27,23,18,.07);padding:12px 16px;width:100%;max-width:470px}
+.lpk{font-size:8px;letter-spacing:.26em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.lpk .rn{color:var(--dim);letter-spacing:.1em;font-weight:400;float:right}
+.lpn{font-family:Georgia,serif;font-size:20px;font-weight:700;margin-top:4px;line-height:1.1}
+.lpd{font-family:Georgia,serif;font-style:italic;font-size:11.5px;color:var(--dim);margin-top:2px}
+.lpf{display:flex;gap:12px;font-size:9px;letter-spacing:.06em;text-transform:uppercase;margin-top:8px;flex-wrap:wrap}
+.lpf span::before{content:"◆";color:var(--accent);font-size:6px;margin-right:5px;vertical-align:1px}
+.lpm{display:flex;gap:12px;align-items:center;margin-top:2px}
+.lpg{flex:1;min-width:0}
+.medal{width:52px;height:52px;flex:none;border-radius:50%;background:var(--accent);color:#fff8ec;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 0 0 2.5px #fff8ec,inset 0 0 0 5px var(--accent),0 2px 6px rgba(99,32,42,.3)}
+.medal b{font-size:15px}
+.medal em{font-style:normal;font-size:5.6px;letter-spacing:.08em;text-transform:uppercase;opacity:.85;text-align:center}
+.lpst{width:40px;flex:none}
+.lpst figcaption{font-size:6.4px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);text-align:center;margin-top:2px}
+.lpar{font-size:10.5px;color:var(--dim);margin:7px 0;text-align:center}
+.grey{color:#b5ac9b}
+.pfoot{text-align:center;color:var(--dim);font-size:13px;margin-top:34px;border-top:1px solid var(--hair);padding-top:20px}
+.pfoot b{color:var(--accent)}
+@media(max-width:760px){.idea{grid-template-columns:1fr}h1{font-size:30px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+<div class="kicker">SAT Companion · дизайн-лаборатория печати</div>
+<h1>V4-кандидаты: как это будет выглядеть</h1>
+<p class="lead">Одиннадцать идей из большого списка — собранные как настоящие мини-макеты
+на живых данных демо-записи <b>№17 «Брют Шампань»</b>: баллы, цвета, подписи и фото —
+из печати v2/v3. Палитра №7 посчитана алгоритмом по фото, а не нарисована от руки.</p>
+<nav class="toc">
+<a href="#idea-1"><b>№1</b> Сургучная печать</a>
+<a href="#idea-2"><b>№2</b> Полоса цвета <span class="st">★</span></a>
+<a href="#idea-3"><b>№3</b> QR записи</a>
+<a href="#idea-4"><b>№4</b> Мини-карта</a>
+<a href="#idea-7"><b>№7</b> Палитра из фото <span class="st">★</span></a>
+<a href="#idea-9"><b>№9</b> Поляроиды</a>
+<a href="#idea-12"><b>№12</b> Радар с эталоном <span class="st">★</span></a>
+<a href="#idea-16"><b>№16</b> Осциллограф</a>
+<a href="#idea-17"><b>№17</b> Гастро-глифы</a>
+<a href="#idea-19"><b>№19</b> Обложка погреба <span class="st">★</span></a>
+<a href="#idea-32"><b>№32</b> Живой предпросмотр <span class="st">★</span></a>
+</nav>
+<p class="note-toc">★ — мой шорт-лист для v4: №2 полоса цвета + №7 палитра + №12 радар с эталоном + №19 обложка погреба + №32 живой предпросмотр</p>
+</header>
+<main>
+
+<section class="idea" id="idea-1">
+<div class="meta">
+<div class="no">№1</div>
+<h2>Сургучная печать</h2>
+<p class="what">Объёмный «оттиск» с номером записи и годом в углу листа — деталь, из-за которой распечатку жалко выбрасывать. Рисуется векторно, цвет — акцентный бордо темы.</p>
+<div class="row"><i>куда на листе</i><b>угол шапки или футер стр. 2</b></div>
+<div class="row"><i>сложность</i><span class="chip low">низкая</span></div>
+</div>
+<div class="mock">
+<div class="pcorner">
+<div class="pkick">Дегустационный лист · Сомелье Pro</div>
+<div class="pname">Брют Шампань</div>
+<div class="pdeck">Maison du Vallon, NV — Шампань</div>
+<div class="waxw">
+<svg viewBox="0 0 140 130" width="128">
+<defs><radialGradient id="wax" cx="38%" cy="32%" r="75%"><stop offset="0%" stop-color="#a8404d"/><stop offset="62%" stop-color="#8a2f39"/><stop offset="100%" stop-color="#63202a"/></radialGradient></defs>
+<path d="M70 6C88 3 106 12 116 28 127 45 130 64 121 82 112 99 94 113 74 116 52 119 30 108 19 90 9 74 8 54 18 37 28 20 48 9 70 6Z" fill="url(#wax)"/>
+<circle cx="118" cy="96" r="7" fill="#6e232e"/><circle cx="24" cy="102" r="5" fill="#6e232e"/>
+<circle cx="70" cy="61" r="36" fill="none" stroke="rgba(255,252,245,.4)" stroke-width="1.6" stroke-dasharray="3 3.4"/>
+<text x="70" y="63" text-anchor="middle" font-family="Georgia,serif" font-size="30" font-weight="bold" fill="rgba(255,252,245,.92)">17</text>
+<text x="70" y="80" text-anchor="middle" font-size="8.4" letter-spacing="3.4" fill="rgba(255,252,245,.62)">SAT · 2026</text>
+</svg>
+<div class="waxc">запись № 17 · оттиск в углу листа</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="idea star" id="idea-2">
+<div class="meta">
+<div class="no">№2 <span class="st">★</span></div>
+<h2>Полоса цвета</h2>
+<p class="what">Тонкая полоса цвета вина по левому краю листа: печатный лист буквально окрашивается цветом бокала. Градиент «ядро → кайма» берётся из полей «Глаз».</p>
+<div class="row"><i>куда на листе</i><b>левый край стр. 1</b></div>
+<div class="row"><i>сложность</i><span class="chip low">низкая</span></div>
+</div>
+<div class="mock">
+<div class="bsheet">
+<div class="band" style="background:linear-gradient(180deg,#eef2c9 0%,#dce8a6 55%,#eef2c9 100%)"></div>
+<div class="bbody">
+<div class="bkick">Дегустационный лист</div>
+<div class="bname">Брют Шампань</div>
+<div class="bdeck">Maison du Vallon, NV</div>
+<div class="bfacts">Тип · Сорта · Алкоголь</div>
+</div>
+</div>
+<div class="bscale">
+<div class="bsc"><i style="background:#f2f0c8"></i>бледное</div>
+<div class="bsc cur"><i style="background:#dce8a6"></i>лимонно-зелёное<br><b>запись сейчас</b></div>
+<div class="bsc"><i style="background:#d9b84a"></i>золотое</div>
+<div class="bsc"><i style="background:#a86428"></i>янтарное</div>
+</div>
+<p class="mcap">полоса = градиент «ядро → кайма» из полей «Глаз»; со старением вина лист темнеет</p>
+</div>
+</section>
+
+<section class="idea" id="idea-3">
+<div class="meta">
+<div class="no">№3</div>
+<h2>QR-код записи</h2>
+<p class="what">QR в футере: навёл камеру — открылась та самая запись в приложении. Замыкает цикл «бумага ↔ приложение» без ручного поиска.</p>
+<div class="row"><i>куда на листе</i><b>футер обеих страниц</b></div>
+<div class="row"><i>сложность</i><span class="chip low">низкая</span></div>
+</div>
+<div class="mock">
+<div class="fm">
+<div class="ftxt">Брют Шампань · запись № 17<br>
+<span>Учебный лист в духе WSET L3 SAT; не является официальным документом WSET.</span></div>
+<div class="fqr">
+<svg class="qrs" viewBox="0 0 16 16" shape-rendering="crispEdges">
+<rect width="16" height="16" fill="#fff"/>
+<path fill="#1b1712" d="M8 0h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM8 1h1v1h-1zM10 1h1v1h-1zM6 2h1v1h-1zM9 2h1v1h-1zM5 3h1v1h-1zM8 3h1v1h-1zM6 4h1v1h-1zM10 4h1v1h-1zM0 5h1v1h-1zM4 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM14 5h1v1h-1zM1 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM12 6h1v1h-1zM15 6h1v1h-1zM0 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1zM8 7h1v1h-1zM11 7h1v1h-1zM12 7h1v1h-1zM15 7h1v1h-1zM2 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM10 8h1v1h-1zM11 8h1v1h-1zM1 9h1v1h-1zM3 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM11 9h1v1h-1zM13 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM2 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM11 10h1v1h-1zM12 10h1v1h-1zM13 10h1v1h-1zM5 11h1v1h-1zM7 11h1v1h-1zM12 11h1v1h-1zM15 11h1v1h-1zM5 12h1v1h-1zM9 12h1v1h-1zM7 13h1v1h-1zM8 13h1v1h-1zM13 13h1v1h-1zM14 13h1v1h-1zM6 14h1v1h-1zM11 14h1v1h-1zM14 14h1v1h-1zM6 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1zM13 15h1v1h-1zM15 15h1v1h-1z"/>
+<g><rect x="0" y="0" width="5" height="5" fill="#1b1712"/><rect x="1" y="1" width="3" height="3" fill="#efe9db"/><rect x="2" y="2" width="1" height="1" fill="#1b1712"/><rect x="11" y="0" width="5" height="5" fill="#1b1712"/><rect x="12" y="1" width="3" height="3" fill="#efe9db"/><rect x="13" y="2" width="1" height="1" fill="#1b1712"/><rect x="0" y="11" width="5" height="5" fill="#1b1712"/><rect x="1" y="12" width="3" height="3" fill="#efe9db"/><rect x="2" y="13" width="1" height="1" fill="#1b1712"/></g>
+</svg>
+<em>наведи камеру —<br>откроется запись</em>
+</div>
+</div>
+<p class="mcap">QR в футере замыкает цикл «бумага ↔ приложение»</p>
+</div>
+</section>
+
+<section class="idea" id="idea-4">
+<div class="meta">
+<div class="no">№4</div>
+<h2>Мини-карта аппелласьона</h2>
+<p class="what">Схематичная карта: контур региона, города, звезда «где продегустировано». Для узнаваемых регионов — контур, для остальных — точка на карте страны.</p>
+<div class="row"><i>куда на листе</i><b>шапка или блок «Откуда»</b></div>
+<div class="row"><i>сложность</i><span class="chip mid">средняя</span></div>
+</div>
+<div class="mock">
+<svg viewBox="0 0 320 190" width="100%">
+<rect x="1" y="1" width="318" height="188" fill="#faf5e8" stroke="#ccc4b4"/>
+<path d="M46 40C86 18 150 22 196 40 244 58 268 92 258 128 248 162 200 176 150 168 100 160 52 150 38 112 28 84 26 58 46 40Z" fill="#e9e0c6" stroke="#b9ac87" stroke-width="1.2"/>
+<path d="M40 120C90 108 150 116 210 96 240 86 262 88 276 94" fill="none" stroke="#9fb3a0" stroke-width="2" stroke-dasharray="5 3"/>
+<text x="196" y="112" font-size="8.6" fill="#7f9480" letter-spacing="1.5">р. Марна</text>
+<line x1="86" y1="52" x2="150" y2="86" stroke="#c4b78e" stroke-width="1.2" stroke-dasharray="1.5 3"/>
+<line x1="150" y1="86" x2="230" y2="140" stroke="#c4b78e" stroke-width="1.2" stroke-dasharray="1.5 3"/>
+<circle cx="86" cy="52" r="4" fill="#1b1712"/>
+<text x="86" y="42" text-anchor="middle" font-size="9.6" font-weight="bold" fill="#1b1712">Реймс</text>
+<g><path d="M150 78l2.6 5.6 6.2.9-4.5 4.3 1.1 6.1-5.4-2.9-5.4 2.9 1.1-6.1-4.5-4.3 6.2-.9Z" fill="#8a2f39"/><circle cx="150" cy="86" r="9.5" fill="none" stroke="#8a2f39"/></g>
+<text x="150" y="106" text-anchor="middle" font-size="9.6" font-weight="bold" fill="#8a2f39">Эперне</text>
+<text x="150" y="117" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="8" fill="#776d5c">Maison du Vallon</text>
+<circle cx="230" cy="140" r="4" fill="#1b1712"/>
+<text x="230" y="156" text-anchor="middle" font-size="9.6" font-weight="bold" fill="#1b1712">Труа</text>
+<g transform="translate(292,34)"><line x1="0" y1="12" x2="0" y2="-12" stroke="#1b1712" stroke-width="1.2"/><path d="M0 -12l-3.4 6h6.8Z" fill="#8a2f39"/><text x="0" y="24" text-anchor="middle" font-size="9" fill="#776d5c">С</text></g>
+<text x="12" y="181" font-size="8" fill="#776d5c" letter-spacing="1">Шампань · Франция · 49°02′N 3°57′E</text>
+</svg>
+<p class="mcap">контур региона + города + звезда «где продегустировано»; по данным записи</p>
+</div>
+</section>
+
+<section class="idea star" id="idea-7">
+<div class="meta">
+<div class="no">№7 <span class="st">★</span></div>
+<h2>Палитра из фото</h2>
+<p class="what">Палитра доминирующих оттенков, извлечённая из фото записи (здесь — из мудборда, посчитана алгоритмом по-настоящему). Фото превращается в паспорт цвета.</p>
+<div class="row"><i>куда на листе</i><b>стр. 2, рядом с мудбордом</b></div>
+<div class="row"><i>сложность</i><span class="chip low">низкая</span></div>
+</div>
+<div class="mock">
+<div class="plw">
+<svg viewBox="0 0 320 112" preserveAspectRatio="xMidYMid slice" style="width:100%;height:150px;display:block;border:1px solid var(--hair)">
+<defs>
+<linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f4844"/><stop offset=".6" stop-color="#6b7263"/><stop offset=".85" stop-color="#cd9461"/></linearGradient>
+<linearGradient id="se" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#375f69"/><stop offset="1" stop-color="#26343a"/></linearGradient>
+</defs>
+<rect width="320" height="72" fill="url(#sk)"/>
+<circle cx="238" cy="70" r="13" fill="#eec27c"/>
+<rect y="72" width="320" height="40" fill="url(#se)"/>
+<path d="M226 73h24l-9 39h-8z" fill="#eec27c" opacity=".3"/>
+<path d="M229 80h18M231 90h14M233 100h10" stroke="#eec27c" stroke-width="1.6" opacity=".5"/>
+<path d="M0 20q60-12 120-2t200-6v20q-80-8-160-4T0 32Z" fill="#222e32" opacity=".85"/>
+<path d="M0 112v-15q34-9 66-1t66 7l2 9Z" fill="#1f1a14"/>
+<path d="M140 112l6-9q24-4 50 3l4 6Z" fill="#1f1a14"/>
+<g stroke="#e8e2d2" stroke-width="1.1" opacity=".5"><path d="M40 30l3 9M118 24l3 9M190 28l3 9M276 22l3 9"/></g>
+</svg>
+<div class="pls">
+<div class="plc"><i style="background:#314044"></i><b>#314044</b><span>22%</span></div>
+<div class="plc"><i style="background:#7c7269"></i><b>#7c7269</b><span>18%</span></div>
+<div class="plc"><i style="background:#575f69"></i><b>#575f69</b><span>17%</span></div>
+<div class="plc"><i style="background:#a38065"></i><b>#a38065</b><span>16%</span></div>
+<div class="plc"><i style="background:#715c48"></i><b>#715c48</b><span>16%</span></div>
+<div class="plc"><i style="background:#cd9461"></i><b>#cd9461</b><span>13%</span></div>
+</div>
+</div>
+<p class="mcap">виньетка вместо фото в сетевой версии; палитра извлечена из фото по-настоящему
+(медианная квантизация) — фото превращается в паспорт цвета</p>
+</div>
+</section>
+
+<section class="idea" id="idea-9">
+<div class="meta">
+<div class="no">№9</div>
+<h2>Поляроиды</h2>
+<p class="what">Фото как моментальные снимки: белая рамка, рукописная подпись, лёгкий разворот, скотч по углам. Оживляет альбом и заметки о моменте.</p>
+<div class="row"><i>куда на листе</i><b>альбом стр. 2 / медиа-блок</b></div>
+<div class="row"><i>сложность</i><span class="chip low">низкая</span></div>
+</div>
+<div class="mock mflex">
+<figure class="pol" style="--rot:-2.4deg">
+<svg viewBox="0 0 120 150" preserveAspectRatio="xMidYMid slice">
+<rect width="120" height="150" fill="#191410"/>
+<path d="M40 18c0 34 10 50 20 52 10-2 20-18 20-52z" fill="none" stroke="#d8d2c4" stroke-width="2"/>
+<path d="M43 34c1 18 8 30 17 32 9-2 16-14 17-32z" fill="#d8c96a" opacity=".92"/>
+<g fill="#fffefb" opacity=".8"><circle cx="52" cy="52" r="1.3"/><circle cx="62" cy="45" r="1.1"/><circle cx="68" cy="56" r="1.3"/><circle cx="57" cy="38" r="1"/></g>
+<path d="M44 22c0 22 6 36 12 40" fill="none" stroke="#fffefb" stroke-width="1.6" opacity=".35"/>
+<line x1="60" y1="70" x2="60" y2="122" stroke="#d8d2c4" stroke-width="2"/>
+<path d="M36 126c8-4 40-4 48 0-8 4-40 4-48 0z" fill="none" stroke="#d8d2c4" stroke-width="2"/>
+</svg>
+<figcaption>бокал · 19:42<br><span>мусс держится 4–5 мин</span></figcaption>
+</figure>
+<figure class="pol" style="--rot:1.8deg;margin-top:22px">
+<svg viewBox="0 0 120 150" preserveAspectRatio="xMidYMid slice">
+<rect width="120" height="150" fill="#191410"/>
+<path d="M38 34h44v84a10 10 0 01-10 10H48a10 10 0 01-10-10z" fill="#c9a26b"/>
+<ellipse cx="60" cy="34" rx="22" ry="7" fill="#8a2f39"/>
+<rect x="38" y="34" width="44" height="9" fill="#6e232e"/>
+<circle cx="60" cy="74" r="17" fill="none" stroke="#6b4a24" stroke-width="1.6" stroke-dasharray="3 2.6"/>
+<text x="60" y="79" text-anchor="middle" font-family="Georgia,serif" font-size="12" font-weight="bold" fill="#5c3d1c">MDV</text>
+<path d="M46 100h28M46 108h22" stroke="#a8814e" stroke-width="1.6" opacity=".7"/>
+</svg>
+<figcaption>пробка · мюзле<br><span>цел, симметричный</span></figcaption>
+</figure>
+</div>
+</section>
+
+<section class="idea star" id="idea-12">
+<div class="meta">
+<div class="no">№12 <span class="st">★</span></div>
+<h2>Радар с эталоном</h2>
+<p class="what">BLIC-радар с пунктирным контуром эталона стиля: сразу видно, где вино обгоняет «типичный брют», а где нет. Эталон подтягивается по типу и региону.</p>
+<div class="row"><i>куда на листе</i><b>блок «Итог · BLIC»</b></div>
+<div class="row"><i>сложность</i><span class="chip mid">средняя</span></div>
+</div>
+<div class="mock">
+<svg viewBox="0 0 240 240" width="230">
+<g fill="none" stroke="#d8d0bf" stroke-width="1">
+<polygon points="120,101 139,120 120,139 101,120"/>
+<polygon points="120,82 158,120 120,158 82,120"/>
+<polygon points="120,63 177,120 120,177 63,120"/>
+<polygon points="120,44 196,120 120,196 44,120"/>
+<line x1="120" y1="120" x2="120" y2="44"/><line x1="120" y1="120" x2="196" y2="120"/>
+<line x1="120" y1="120" x2="120" y2="196"/><line x1="120" y1="120" x2="44" y2="120"/>
+</g>
+<polygon points="120,59.2 180.8,120 120,177 59.2,120" fill="rgba(160,143,116,.1)" stroke="#a08f74" stroke-width="1.6" stroke-dasharray="5 4"/>
+<polygon points="120,55.4 180.8,120 120,180.8 63,120" fill="rgba(138,47,57,.16)" stroke="#8a2f39" stroke-width="2.2"/>
+<g font-size="10" fill="#776d5c" text-anchor="middle">
+<text x="120" y="34">Баланс</text><text x="210" y="124">Длина</text>
+<text x="120" y="212">Интенсивность</text><text x="30" y="124">Сложность</text>
+</g>
+</svg>
+<div class="rleg">
+<span><i style="background:#8a2f39"></i>запись № 17 — сплошная</span>
+<span><i style="background:#a08f74"></i>эталон «молодой брют» — пунктир</span>
+</div>
+<p class="mcap">эталон стиля подтягивает движок: видно, где вино обгоняет типаж</p>
+</div>
+</section>
+
+<section class="idea" id="idea-16">
+<div class="meta">
+<div class="no">№16</div>
+<h2>Осциллограф послевкусия</h2>
+<p class="what">Форма финиша как волна: атака, пик, затухание. Для шампанского — узкая игла, для танинного красного — широкая полка.</p>
+<div class="row"><i>куда на листе</i><b>блок «Рот», рядом с линией SAT</b></div>
+<div class="row"><i>сложность</i><span class="chip mid">средняя</span></div>
+</div>
+<div class="mock">
+<svg viewBox="0 0 340 120" width="100%">
+<rect x="1" y="1" width="338" height="118" fill="#fffdf7" stroke="#ccc4b4"/>
+<g stroke="#e6dfcd" stroke-width="1">
+<line x1="30" y1="20" x2="330" y2="20"/><line x1="30" y1="52" x2="330" y2="52"/>
+<line x1="30" y1="84" x2="330" y2="84"/><line x1="120" y1="14" x2="120" y2="104"/>
+<line x1="210" y1="14" x2="210" y2="104"/><line x1="300" y1="14" x2="300" y2="104"/>
+</g>
+<line x1="30" y1="84" x2="330" y2="84" stroke="#776d5c" stroke-width="1.2"/>
+<path d="M30 83C60 83 72 82 80 78 88 74 92 30 100 24 106 20 110 36 118 54 132 74 170 80 220 82 260 83 300 83 330 83" fill="none" stroke="#8a2f39" stroke-width="2.4"/>
+<circle cx="100" cy="24" r="3.4" fill="#8a2f39"/>
+<text x="108" y="22" font-size="9.6" fill="#1b1712">пик · ~6 с</text>
+<text x="30" y="114" font-size="8.6" fill="#776d5c">0 с</text>
+<text x="118" y="114" font-size="8.6" fill="#776d5c">10 с</text>
+<text x="206" y="114" font-size="8.6" fill="#776d5c">20 с</text>
+<text x="296" y="114" font-size="8.6" fill="#776d5c">30 с</text>
+<text x="332" y="26" text-anchor="end" font-size="9" fill="#776d5c" font-style="italic">интенсивность</text>
+</svg>
+<p class="mcap">узкая игла — фирменный финиш шампанского; танинное красное дало бы широкую «полку»</p>
+</div>
+</section>
+
+<section class="idea" id="idea-17">
+<div class="meta">
+<div class="no">№17</div>
+<h2>Гастрономия глифами</h2>
+<p class="what">Пары к блюду в виде маленьких знаков вместо текстовой строки: считывается за секунду и красиво замыкает лист.</p>
+<div class="row"><i>куда на листе</i><b>медиа-блок стр. 1</b></div>
+<div class="row"><i>сложность</i><span class="chip mid">средняя</span></div>
+</div>
+<div class="mock">
+<div class="gg">
+<div class="ggc"><svg viewBox="0 0 40 40"><g fill="none" stroke="#1b1712" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 25Q20 33 34 25L29 12Q20 7 11 12Z"/><path d="M11 21Q20 26 29 21" stroke-dasharray="2.4 2.4"/></g></svg><span>устрицы</span></div>
+<div class="ggc"><svg viewBox="0 0 40 40"><g fill="none" stroke="#1b1712" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="17" width="24" height="8" rx="4"/><ellipse cx="20" cy="29" rx="12" ry="4.6"/><line x1="14" y1="26" x2="26" y2="26" stroke-dasharray="1.6 2" stroke-width="1.1"/></g></svg><span>суши</span></div>
+<div class="ggc"><svg viewBox="0 0 40 40"><g fill="none" stroke="#1b1712" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 28L35 28 35 12Z"/><circle cx="24" cy="23" r="2.2"/><circle cx="30" cy="20" r="1.4"/></g></svg><span>козий сыр</span></div>
+<div class="ggc"><svg viewBox="0 0 40 40"><g fill="none" stroke="#1b1712" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="24" r="9"/><path d="M22 18L29 11"/><circle cx="31.5" cy="8.5" r="2.4"/><circle cx="28.5" cy="7" r="2.2"/></g></svg><span>курица жареная</span></div>
+<div class="ggc"><svg viewBox="0 0 40 40"><g fill="none" stroke="#1b1712" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="23" r="11"/><circle cx="17" cy="23" r="7.6" stroke-dasharray="2.4 2.4" stroke-width="1.2"/><path d="M25 13L34 7 34 16"/></g></svg><span>бри</span></div>
+</div>
+<p class="mcap">вместо текстовой строки — считываемый ряд знаков; глифы рисуются по тегам пар</p>
+</div>
+</section>
+
+<section class="idea star" id="idea-19">
+<div class="meta">
+<div class="no">№19 <span class="st">★</span></div>
+<h2>Обложка погреба</h2>
+<p class="what">Титульная страница архива: «Погреб», статистика и полки с силуэтами бутылок, разложенными по цвету вина. Печатный годовой отчёт о дегустациях.</p>
+<div class="row"><i>куда на листе</i><b>отдельная обложка PDF-архива</b></div>
+<div class="row"><i>сложность</i><span class="chip mid">средняя</span></div>
+</div>
+<div class="mock">
+<div class="cellar">
+<div class="ckick">Архив дегустаций · обложка PDF</div>
+<div class="ctitle">Погреб</div>
+<div class="cstats">17 записей · 4 страны · 2024–2026 · канон Паркера</div>
+<svg class="shelf" viewBox="0 0 172 62">
+<rect x="1" y="1" width="170" height="52" fill="#f5eeda" stroke="#b9ac87"/>
+<rect x="1" y="53" width="170" height="8" fill="#d9c9a4" stroke="#b9ac87"/>
+<defs><path id="btA" d="M6 4h4.5v10c0 3 6.5 4.6 6.5 11v24a2 2 0 01-2 2H1.5a2 2 0 01-2-2V25c0-6.4 6.5-8 6.5-11z"/><rect id="lbA" x="4.6" y="26" width="7.8" height="9" fill="#fffdf5" opacity=".92"/></defs>
+<use href="#btA" transform="translate(6,4)" fill="#b7a95c"/><use href="#lbA" transform="translate(6,4)"/>
+<use href="#btA" transform="translate(25,4)" fill="#b7a95c"/><use href="#lbA" transform="translate(25,4)"/>
+<use href="#btA" transform="translate(44,4)" fill="#e0d078"/><use href="#lbA" transform="translate(44,4)"/>
+<use href="#btA" transform="translate(63,4)" fill="#7a2f36"/><use href="#lbA" transform="translate(63,4)"/>
+<use href="#btA" transform="translate(82,4)" fill="#d8978a"/><use href="#lbA" transform="translate(82,4)"/>
+<use href="#btA" transform="translate(101,4)" fill="#b7a95c"/><use href="#lbA" transform="translate(101,4)"/>
+<use href="#btA" transform="translate(120,4)" fill="#e0d078"/><use href="#lbA" transform="translate(120,4)"/>
+<use href="#btA" transform="translate(139,4)" fill="#7a2f36"/><use href="#lbA" transform="translate(139,4)"/>
+<g transform="translate(148,4)"><rect x="0" y="10" width="16" height="46" fill="none" stroke="#b9ac87" stroke-width="1.2" stroke-dasharray="3 3"/><line x1="4" y1="33" x2="12" y2="33" stroke="#b9ac87" stroke-width="1.2"/><line x1="8" y1="29" x2="8" y2="37" stroke="#b9ac87" stroke-width="1.2"/></g>
+</svg>
+<svg class="shelf" viewBox="0 0 172 62">
+<rect x="1" y="1" width="170" height="52" fill="#f5eeda" stroke="#b9ac87"/>
+<rect x="1" y="53" width="170" height="8" fill="#d9c9a4" stroke="#b9ac87"/>
+<defs><path id="btB" d="M6 4h4.5v10c0 3 6.5 4.6 6.5 11v24a2 2 0 01-2 2H1.5a2 2 0 01-2-2V25c0-6.4 6.5-8 6.5-11z"/><rect id="lbB" x="4.6" y="26" width="7.8" height="9" fill="#fffdf5" opacity=".92"/></defs>
+<use href="#btB" transform="translate(6,4)" fill="#7a2f36"/><use href="#lbB" transform="translate(6,4)"/>
+<use href="#btB" transform="translate(25,4)" fill="#e0d078"/><use href="#lbB" transform="translate(25,4)"/>
+<use href="#btB" transform="translate(44,4)" fill="#b7a95c"/><use href="#lbB" transform="translate(44,4)"/>
+<use href="#btB" transform="translate(63,4)" fill="#d8978a"/><use href="#lbB" transform="translate(63,4)"/>
+<use href="#btB" transform="translate(82,4)" fill="#b7a95c"/><use href="#lbB" transform="translate(82,4)"/>
+<use href="#btB" transform="translate(101,4)" fill="#7a2f36"/><use href="#lbB" transform="translate(101,4)"/>
+<use href="#btB" transform="translate(120,4)" fill="#e0d078"/><use href="#lbB" transform="translate(120,4)"/>
+<use href="#btB" transform="translate(139,4)" fill="#b7a95c"/><use href="#lbB" transform="translate(139,4)"/>
+</svg>
+<div class="cleg">
+<span><i style="background:#b7a95c"></i>игристое · 6</span>
+<span><i style="background:#e0d078"></i>белое · 5</span>
+<span><i style="background:#7a2f36"></i>красное · 4</span>
+<span><i style="background:#d8978a"></i>розе · 2</span>
+</div>
+</div>
+<p class="mcap">титульная страница годового архива: полки раскладывают записи по цвету вина</p>
+</div>
+</section>
+
+<section class="idea star" id="idea-32">
+<div class="meta">
+<div class="no">№32 <span class="st">★</span></div>
+<h2>Живой предпросмотр</h2>
+<p class="what">Шапка, которая растёт вместе с заполнением: пустая запись — короткая, полная — с медалью Паркера и штампом фото. Механика уже в v3, здесь видно три стадии.</p>
+<div class="row"><i>куда на листе</i><b>вся стр. 1</b></div>
+<div class="row"><i>сложность</i><span class="chip low">низкая</span></div>
+</div>
+<div class="mock">
+<div class="lps">
+<div class="lpk">Дегустационный лист · SAT 2021</div>
+<div class="lpn grey">Новая запись</div>
+<div class="lpd grey">— · — — —</div>
+<div class="lpf grey" style="letter-spacing:0">Тип — · Сорта — · Алкоголь —</div>
+</div>
+<div class="lpar">↓ добавили имя и происхождение</div>
+<div class="lps">
+<div class="lpk">Дегустационный лист · SAT 2021 · Сомелье Pro</div>
+<div class="lpn">Брют Шампань</div>
+<div class="lpd">Maison du Vallon, NV — Шампань, Франция</div>
+<div class="lpf grey" style="letter-spacing:0">Тип — · Сорта — · Алкоголь —</div>
+</div>
+<div class="lpar">↓ добавили поля, балл и фото карточки</div>
+<div class="lps">
+<div class="lpk">Дегустационный лист · SAT 2021 · Сомелье Pro <span class="rn">запись № 17 · 14.11.2026</span></div>
+<div class="lpm">
+<div class="lpg">
+<div class="lpn">Брют Шампань</div>
+<div class="lpd">Maison du Vallon, NV — Шампань, Франция</div>
+<div class="lpf"><span>Тип · игристое белое</span><span>Сорта · Пино Нуар, Шардоне, Менье</span><span>Алкоголь · 12,5 %</span></div>
+</div>
+<div class="medal"><b>92</b><em>Parker<br>из 100</em></div>
+<figure class="lpst">
+<svg viewBox="0 0 120 102" preserveAspectRatio="xMidYMid slice" style="width:100%;height:34px;display:block;border:1px solid var(--hair)">
+<rect width="120" height="102" fill="#f2e8d2"/>
+<rect x="6" y="6" width="108" height="90" fill="none" stroke="#b3975f" stroke-width="1.6"/>
+<rect x="6" y="6" width="108" height="7" fill="#ddc184"/>
+<text x="60" y="46" text-anchor="middle" font-family="Georgia,serif" font-size="26" font-weight="bold" fill="#241d12" letter-spacing="2">MDV</text>
+<text x="60" y="64" text-anchor="middle" font-size="10" letter-spacing="4" fill="#7d6428">BRUT</text>
+<text x="60" y="80" text-anchor="middle" font-size="8" letter-spacing="3" fill="#a8987a">CHAMPAGNE</text>
+</svg>
+<figcaption>аверс · в шапке</figcaption>
+</figure>
+</div>
+</div>
+<p class="mcap">механика уже в печати v3: шапка меняется вместе с заполнением и не тратит место на пустые поля</p>
+</div>
+</section>
+
+</main>
+<footer class="pfoot">
+Отметь номера — соберу <b>v4-образец листа</b> с выбранными идеями и покажу на тех же двух сценариях:
+«всё заполнено» и «минимальная запись».<br>
+<span style="font-size:11px">Сетевая компакт-редакция · полная витрина с мок-фото — в материалах печати v3 · SAT Companion v24.1</span>
+</footer>
+</div>
+</body>
+</html>
