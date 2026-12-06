@@ -10,7 +10,7 @@ import { useToast } from '@/components/common/Toast';
 import { useLang } from '@/lib/i18n';
 import { T } from '@/lib/tr';
 
-/* ═══════════════════════════════════════════════════════════════════════════
+/* ═════════════════════════════════════════════════════════════════════
  * ПЕРСОНИФИЦИРОВАННЫЙ HUD КРИВОЙ ЖИЗНИ + СИНТЕЗ БАЛЛОВ «СЕГОДНЯ / ЗЕНИТ» (ТЗ v9).
  *
  *  • живая параметрическая дуга: форма физически изгибается от каждого клика
@@ -27,7 +27,7 @@ import { T } from '@/lib/tr';
  *
  *  GPU-hardening (урок v6): ни одного CSS-фильтра на SVG-путях —
  *  неоновое свечение имитируется подложкой-обводкой, текст — paint-order.
- * ═══════════════════════════════════════════════════════════════════════════ */
+ * ═════════════════════════════════════════════════════════════════════ */
 
 const W = 320;
 const H = 88;
@@ -160,6 +160,7 @@ export function WineLifeArcCard({
         </div>
         <div
           className="relative cursor-crosshair select-none touch-none"
+          data-noswipe
           onPointerMove={(e) => scanFrom(e.clientX, e.currentTarget)}
           onPointerDown={(e) => scanFrom(e.clientX, e.currentTarget)}
           onPointerLeave={() => setHoverYear(null)}
