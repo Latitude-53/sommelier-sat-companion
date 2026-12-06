@@ -213,6 +213,8 @@ function AppShell() {
               isPro={isPro}
               onPatch={(patch) => dispatch({ type: 'patch-eye', patch })}
               onPatchPerlage={(patch) => dispatch({ type: 'patch-eye', patch: { perlage: { ...(record.eye.perlage ?? { intensity: null, bubbleSize: null, mousse: null }), ...patch } } })}
+              onAddPhoto={(photo) => handleAddPhoto('glass', photo)}
+              onRemovePhoto={(photoId) => dispatch({ type: 'remove-photo', photoId })}
             />
           </ErrorBoundary>
         )}
