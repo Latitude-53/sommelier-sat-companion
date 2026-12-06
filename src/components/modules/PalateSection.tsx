@@ -28,6 +28,7 @@ import { SectionCard } from '@/components/common/SectionCard';
 import { Tooltip } from '@/components/common/Tooltip';
 import { Tb } from '@/components/common/Tb';
 import { AcidityCurvePicker } from '@/components/visualizers/AcidityCurve';
+import { AftertasteScope } from '@/components/visualizers/AftertasteScope';
 import { TanninTextureSelector } from '@/components/visualizers/TanninTextureSelector';
 import { vibrate } from '@/lib/haptics';
 import { useTasting } from '@/state/TastingProvider';
@@ -424,6 +425,19 @@ export function PalateSection({ record }: { record: TastingRecord }) {
           cues={FINISH_ACCENT_CUES}
           tone="sage"
         />
+      )}
+
+      {/* №16 Осциллограф послевкусия (Pro): хвост из каудалиеметра или шкалы,
+          текстура волны — от акцента финиша. Сверху — честная сноска внутри. */}
+      {isPro && (
+        <div className="pb-4 mb-4 border-b border-hairline/60">
+          <AftertasteScope
+            finish={p.finish}
+            caudalieSeconds={p.caudalieSeconds}
+            accent={p.finishAccent}
+            flavourIntensity={p.flavourIntensity}
+          />
+        </div>
       )}
 
       {/* ── БАЛАНС: единый источник истины, без stale-state ── */}
