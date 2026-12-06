@@ -101,7 +101,7 @@ export function CleanSensoryRail<T extends string>({
 
       {/* Мобильный расклад (<640px): flex-wrap — кнопки держат натуральную
           ширину подписи (min-w-max) и переносятся на новую строку, а не
-          наезжают друг на друга (урок релиза v5.1: «РазвиваетсяРаскрылось»). 
+          наезжают друг на друга (урок релиза v5.1: «РазвиваетсяРаскрылось»).
           sm+: классическая ровная сетка repeat(N, 1fr). */}
       <div
         className="flex flex-wrap gap-1.5 p-1 rounded-xl bg-cellar-deep border border-hairline sm:grid"
