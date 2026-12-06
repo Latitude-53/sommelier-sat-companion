@@ -23,7 +23,7 @@ interface SlotSpec {
 const SLOTS: SlotSpec[] = [
   { role: 'label', icon: '▣', nm: 'Аверс', cm: 'этикетка · авто-сжатие ~100 КБ' },
   { role: 'label-back', icon: '▢', nm: 'Реверс', cm: 'контрэтикетка · ~100 КБ' },
-  { role: 'glass', icon: '◍', nm: 'Бокал', cm: 'вид при свете' },
+  { role: 'glass', icon: '◍', nm: 'Бокал', cm: 'вид при свете · из него — цвет вина' },
   { role: 'cork', icon: '✦', nm: 'Пробка · капсула', cm: 'осадок, год, печать' },
 ];
 

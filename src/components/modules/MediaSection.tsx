@@ -5,6 +5,7 @@ import type { PhotoRole } from '@/types/wset';
 import { PHOTO_ROLE_LABELS } from '@/lib/catalog';
 import { SectionCard } from '@/components/common/SectionCard';
 import { PhotoDrop } from '@/components/common/PhotoDrop';
+import { MoodboardPalette } from '@/components/visualizers/MoodboardPalette';
 import { useLang } from '@/lib/i18n';
 import { T } from '@/lib/tr';
 
@@ -56,6 +57,9 @@ export function MediaSection({
               if (moodboard) onRemovePhoto(moodboard.id);
             }}
           />
+          {/* v28: акцентные цвета картины — статистика пикселей мудборда,
+              тап копирует HEX; живёт рядом с фото, которое его породило. */}
+          <MoodboardPalette photo={moodboard} />
           <p className="text-[10.5px] text-ink-faint mt-1.5 leading-snug">
             {T('Закат, блюдо, атмосфера — тот же пайплайн сжатия: 1200px / WebP q0.75.')}
           </p>
