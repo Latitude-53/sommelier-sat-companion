@@ -186,8 +186,16 @@ export function tastingReducer(state: TastingRecord, action: TastingAction): Tas
       });
     }
 
-    case 'add-photo':
-      return touch({ ...state, photos: [...state.photos, action.photo] });
+    case 'add-photo': {
+      /* Слотовая модель (v28): у роли одно фото — новая загрузка заменяет старое
+       * (раньше дубли накапливались, а UI показывал только первый снимок роли). */
+      const replaced = state.photos.find((p) => p.role === action.photo.role);
+      return touch({
+        ...state,
+        photos: [...state.photos.filter((p) => p.role !== action.photo.role), action.photo],
+        cardPhotoId: replaced && state.cardPhotoId === replaced.id ? null : state.cardPhotoId,
+      });
+    }
     case 'remove-photo':
       return touch({
         ...state,

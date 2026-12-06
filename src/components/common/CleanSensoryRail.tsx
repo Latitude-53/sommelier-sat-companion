@@ -5,7 +5,7 @@
  *  • ровные кнопки без визуального мусора внутри (подсказки — снаружи);
  *  • физиологический ориентир (cue) — строго ОДНА строка под рейкой
  *    и ТОЛЬКО при активном выборе;
- *  • «ℹ︎ Шпаргалка» раскрывается инлайн-аккордеоном прямо под блоком
+ *  • «Ω Шпаргалка» раскрывается инлайн-аккордеоном прямо под блоком
  *    (ТЗ §6: никаких всплывающих модалок по центру экрана).
  */
 import { useState, type ReactNode } from 'react';
@@ -35,7 +35,7 @@ export function GuideToggle({ open, onClick }: { open: boolean; onClick: () => v
       }}
       className="shrink-0 text-[10.5px] px-2 py-1 rounded border border-hairline bg-surface/50 text-gold-soft/80 hover:text-gold-soft hover:border-gold/50 transition"
     >
-      {open ? T('▲ Скрыть') : T('ℹ︎ Шпаргалка')}
+      {open ? T('▲ Скрыть') : T('Ω Шпаргалка')}
     </button>
   );
 }
@@ -101,7 +101,7 @@ export function CleanSensoryRail<T extends string>({
 
       {/* Мобильный расклад (<640px): flex-wrap — кнопки держат натуральную
           ширину подписи (min-w-max) и переносятся на новую строку, а не
-          наезжают друг на друга (урок релиза v5.1: «РазвиваетсяРаскрылось»).
+          наезжают друг на друга (урок релиза v5.1: «РазвиваетсяРаскрылось»). 
           sm+: классическая ровная сетка repeat(N, 1fr). */}
       <div
         className="flex flex-wrap gap-1.5 p-1 rounded-xl bg-cellar-deep border border-hairline sm:grid"
@@ -109,6 +109,10 @@ export function CleanSensoryRail<T extends string>({
       >
         {options.map((opt) => {
           const isSelected = value === opt.value;
+          /* v26-харденинг: в сетке (sm+) ячейка умеет сжиматься и текст
+              переносится на вторую строку — чипы больше не вылезают за
+              рамку (урок приёмки: «Энергичный», «Агрессивный»). До sm
+              сохраняется flex-wrap с натуральной шириной подписи. */
           return (
             <button
               key={opt.value}
@@ -118,7 +122,7 @@ export function CleanSensoryRail<T extends string>({
                 onChange(isSelected ? null : opt.value);
               }}
               aria-pressed={isSelected}
-              className={`flex-1 min-w-max min-h-[38px] rounded-lg text-xs transition-all duration-150 active:scale-95 flex items-center justify-center px-2 leading-tight whitespace-nowrap ${
+              className={`flex-1 min-w-max sm:min-w-0 min-h-[38px] rounded-lg text-xs transition-all duration-150 active:scale-95 flex items-center justify-center px-2 leading-tight whitespace-nowrap sm:whitespace-normal ${
                 isSelected ? TONE_SELECTED[tone] ?? TONE_SELECTED.gold : 'text-ink-dim hover:text-ink hover:bg-surface-2 border border-transparent'
               }`}
             >
