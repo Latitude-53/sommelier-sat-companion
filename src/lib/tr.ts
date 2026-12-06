@@ -435,6 +435,70 @@ export const EN_MAP: Record<string, string> = {
   'Вся полость рта': 'The whole mouth cavity',
   'Шероховатые, угловатые, неотполированные танины с лёгкой горечью (Танат, автохтоны юга).':
     'Rough, angular, unpolished tannins with a light bitterness (Tannat, southern autochthons).',
+
+  /* ═══ v27 · №2 «Цвет: диск и срез» (полоса + вернувшийся кружок) ═══ */
+  'Цвет: диск и срез': 'Colour: disc & cross-section',
+  'вид сверху + срез в профиль · наведите — визир HEX': 'top view + cross-section · hover for the HEX probe',
+  'вид сверху': 'top view',
+  'срез в профиль': 'cross-section',
+  'Полоса цвета': 'Colour band',
+  'Полоса цвета: градиент кайма — ядро — кайма': 'Colour band: rim — core — rim gradient',
+  'Оживёт после выбора цвета ядра: вид сверху — диск, срез в профиль — кайма по краям, ядро в центре.':
+    'It comes alive once the core colour is picked: top view — the disc; cross-section — rim on the edges, core in the middle.',
+  'Визир — модель смешения каймы и ядра, а не пипетка с фото.':
+    'The probe is a rim/core blending model, not an eyedropper from a photo.',
+  Ядро: 'Core',
+  Кайма: 'Rim',
+  ядро: 'core',
+  кайма: 'rim',
+  'категория WSET': 'WSET category',
+  'WSET L3: цвет — одна категория (Lemon, Gold, Ruby, Garnet…). Диск — вид сверху, полоса — срез в профиль: кайма у стенок, ядро в центре; визир на любой поверхности показывает HEX в точке наведения. «Цвет ядра» и «Цвет каймы» — независимые селекторы. Кайма у молодых вин светлее ядра, кирпичный ободок говорит о возрасте; ширина обода управляет градиентом. Ножки и ширина каймы — Pro.':
+    'WSET L3: colour is one category (Lemon, Gold, Ruby, Garnet…). The disc is the top view, the band is a side cut of the glass: rim at the walls, core in the middle; the probe shows the HEX under the cursor on either surface. “Core colour” and “Rim colour” are independent selectors. In young wines the rim is lighter than the core, a brick rim speaks of age; rim width drives the gradient. Legs and rim width — Pro.',
+
+  /* ═══ v28 · №7 «Цвет из фото бокала» + №29 «Акцентные цвета картины» ═══ */
+  'Цвет из фото бокала': 'Colour from the glass shot',
+  'Загрузить фото бокала': 'Upload the glass shot',
+  'единственный источник цвета вина': 'the single source of the wine colour',
+  'Палитра вина соберётся только из снимка бокала: тап по свотчу переносит цвет в ядро или кайму.':
+    'The wine palette will be built from the glass shot only: tap a swatch to move its colour into the core or the rim.',
+  'Куда применить цвет': 'Where to apply the colour',
+  'Разбираю снимок…': 'Analysing the photo…',
+  'Не удалось разобрать снимок — попробуйте другое фото.': 'Could not analyse the photo — try another one.',
+  'Применить цвет': 'Apply colour',
+  'тап по свотчу → ': 'tap a swatch → ',
+  ', категория WSET пересчитается сама': ', the WSET category recomputes itself',
+  'Фото врёт: блики и баланс белого искажают цвет — палитра для памяти, а не для вердикта.':
+    'Photos lie: highlights and white balance skew the colour — the palette is a memory anchor, not a verdict.',
+  'Акцентные цвета картины': 'Accent colours of the picture',
+  'Загрузите ассоциативное фото — статистика пикселей кадра соберёт акцентные цвета: тап по свотчу копирует HEX.':
+    'Upload the associative photo — pixel statistics of the frame will gather the accent colours: tap a swatch to copy the HEX.',
+  'HEX скопирован': 'HEX copied',
+  Копировать: 'Copy',
+  'вес цвета в палитре — частота пикселей × заметность оттенка':
+    'swatch share — pixel frequency × hue salience',
+  'Статистика снимка, а не вина: блики и баланс белого сдвигают оттенок.':
+    'Photo statistics, not the wine: highlights and white balance skew the hue.',
+  'вид при свете · из него — цвет вина': 'seen against the light · the wine colour comes from it',
+
+  /* ═══ v26 · №16 Осциллограф послевкусия ═══ */
+  'Осциллограф послевкусия': 'Aftertaste oscilloscope',
+  'Осциллограф послевкусия: затухающая волна': 'Aftertaste oscilloscope: a decaying wave',
+  Хвост: 'Tail',
+  каудалиеметр: 'caudaliemeter',
+  'оценка по шкале': 'scale estimate',
+  остаток: 'residual',
+  'ниже порога слышимости': 'below the perception threshold',
+  'Выберите длину послевкусия — или замерьте каудалиеметром: волна нарисует эхо глотка.':
+    'Pick the finish length — or time it with the caudaliemeter: the wave will trace the echo of the swallow.',
+  'Кислотное звено': 'Acidic ring',
+  'Танинный гул': 'Tannin hum',
+  'Фруктовый шлейф': 'Fruit trail',
+  'Дубовый пульс': 'Oak pulse',
+  'Минеральный холодок': 'Mineral chill',
+  'Чистое затухание': 'Clean decay',
+  'до 4': 'under 4',
+  'Модель впечатления, а не лабораторный замер: кривая калибрует глаз, секунды доверяй каудалиеметру.':
+    'A model of the impression, not a lab measurement: the curve calibrates your eye — trust the caudaliemeter for seconds.',
 };
 
 Object.assign(EN_MAP, {
