@@ -5,7 +5,7 @@
  *  • ровные кнопки без визуального мусора внутри (подсказки — снаружи);
  *  • физиологический ориентир (cue) — строго ОДНА строка под рейкой
  *    и ТОЛЬКО при активном выборе;
- *  • «Ω Шпаргалка» раскрывается инлайн-аккордеоном прямо под блоком
+ *  • «ℹ︎ Шпаргалка» раскрывается инлайн-аккордеоном прямо под блоком
  *    (ТЗ §6: никаких всплывающих модалок по центру экрана).
  */
 import { useState, type ReactNode } from 'react';
@@ -35,7 +35,7 @@ export function GuideToggle({ open, onClick }: { open: boolean; onClick: () => v
       }}
       className="shrink-0 text-[10.5px] px-2 py-1 rounded border border-hairline bg-surface/50 text-gold-soft/80 hover:text-gold-soft hover:border-gold/50 transition"
     >
-      {open ? T('▲ Скрыть') : T('Ω Шпаргалка')}
+      {open ? T('▲ Скрыть') : T('ℹ︎ Шпаргалка')}
     </button>
   );
 }

@@ -33,6 +33,7 @@ import {
 } from '@/lib/catalog';
 import type { TastingRecord } from '@/types/tasting';
 import { T } from '@/lib/tr';
+import { wineColorName } from '@/lib/colorName';
 
 const label = (opts: { value: string; label: string }[], v: string | null): string =>
   v ? (opts.find((o) => o.value === v)?.label ?? v) : '—';
@@ -110,10 +111,13 @@ export function buildDigest(record: TastingRecord): Digest {
     ['Цвет', eye.color ? T(WINE_COLOR_META[eye.color].label) : '—'],
   ];
   if (eye.coreHex || eye.rimHex) {
-    eyePairs.push([
-      'Диск (ядро/кайма)',
-      `${eye.coreHex ? eye.coreHex.toUpperCase() : '—'} / ${eye.rimHex ? eye.rimHex.toUpperCase() : '—'}`,
-    ]);
+    /* v29: HEX + ближайшее энологическое имя оттенка (офлайн-словарь colorName). */
+    const hexName = (h: string | null): string => {
+      if (!h) return '—';
+      const nm = wineColorName(h);
+      return nm ? `${h.toUpperCase()} · ${T(nm.name)}` : h.toUpperCase();
+    };
+    eyePairs.push(['Диск (ядро/кайма)', `${hexName(eye.coreHex)} / ${hexName(eye.rimHex)}`]);
   }
   if (eye.rimWidth) {
     eyePairs.push(['Кайма (ширина)', T(({ none: 'нет', narrow: 'узкая', medium: 'средняя', wide: 'широкая' } as const)[eye.rimWidth])]);

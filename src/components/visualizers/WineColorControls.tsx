@@ -2,6 +2,7 @@ import { CORE_OPTIONS_ANY, RIM_OPTIONS_ANY, WINE_COLOR_PALETTES, type WineColorO
 import type { WineStyle } from '@/types/wset';
 import { vibrate } from '@/lib/haptics';
 import { T } from '@/lib/tr';
+import { wineColorName } from '@/lib/colorName';
 
 /**
  * Селекторы «Цвет ядра» и «Цвет каймы» в виде кнопок-чипов с цветной
@@ -9,6 +10,17 @@ import { T } from '@/lib/tr';
  * дегустируя красное, сомелье не видит лимонно-зелёных и лососевых вариантов.
  * Пока стиль не выбран в Паспорте — показывается полная палитра с подсказкой.
  */
+
+/** HEX + ближайшее имя оттенка («#C98C3C · янтарный») — офлайн-словарь v29. */
+function HexWithName({ hex }: { hex: string }) {
+  const nm = wineColorName(hex);
+  return (
+    <span className="tnum text-[10.5px] text-gold-soft">
+      {hex.toUpperCase()}
+      {nm ? ` · ${T(nm.name)}` : ''}
+    </span>
+  );
+}
 
 function ColorChipRow({
   options,
@@ -85,7 +97,7 @@ export function WineColorControls({
       <div>
         <div className="flex items-baseline justify-between gap-3 mb-2">
           <span className="text-[13px] font-semibold tracking-wide text-ink">{T('Цвет ядра')}</span>
-          {coreHex && <span className="tnum text-[10.5px] text-gold-soft">{coreHex.toUpperCase()}</span>}
+          {coreHex && <HexWithName hex={coreHex} />}
         </div>
         <ColorChipRow options={coreOptions} activeHex={coreHex} onPick={onCore} />
       </div>
@@ -93,7 +105,7 @@ export function WineColorControls({
       <div>
         <div className="flex items-baseline justify-between gap-3 mb-2">
           <span className="text-[13px] font-semibold tracking-wide text-ink">{T('Цвет каймы (обода)')}</span>
-          {rimHex && <span className="tnum text-[10.5px] text-gold-soft">{rimHex.toUpperCase()}</span>}
+          {rimHex && <HexWithName hex={rimHex} />}
         </div>
         <ColorChipRow options={rimOptions} activeHex={rimHex} onPick={onRim} />
       </div>

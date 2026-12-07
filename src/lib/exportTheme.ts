@@ -57,3 +57,30 @@ export function setCardTheme(id: CardThemeId): void {
     /* приватный режим — тема проживёт сессию */
   }
 }
+
+/* ── Палитра печатного листа (v29) ──────────────────────────────────────────
+ * Лист печати — editorial с одной темой (одобрено: «одна тема, витрину
+ * меняем»). Выбор пользователя — только палитра вывода: цвет или ч/б
+ * (для экономии тонера и лаконичных PDF из диалога печати). */
+
+/** Версия печати — попадает в футер листа и standalone-отчёта. */
+export const PRINT_VERSION = 'v29.1';
+
+const PRINT_MONO_KEY = 'sat-print-mono';
+
+/** Ч/б-палитра печати включена? */
+export function getPrintMono(): boolean {
+  try {
+    return localStorage.getItem(PRINT_MONO_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function setPrintMono(v: boolean): void {
+  try {
+    localStorage.setItem(PRINT_MONO_KEY, v ? '1' : '0');
+  } catch {
+    /* приватный режим — режим проживёт сессию */
+  }
+}

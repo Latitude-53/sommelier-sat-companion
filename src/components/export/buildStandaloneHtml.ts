@@ -1,21 +1,26 @@
 /**
- * Автономный HTML-экспорт (v19) — один самодостаточный файл в дизайн-системе
- * «Витрина»: та же ось, что и у печати, визитка в теме пользователя
- * (Слоновая кость / Бургундия / Терруар) с тиснением «П4», мета и секции SAT
- * по центральной оси. Ассоциации и фотографии — на «странице 2»
- * (при печати из файла честно уезжают на отдельный лист).
+ * Автономный HTML-экспорт (v29) — тот же editorial-лист, что и window.print():
+ * живая шапка из данных записи, секции 01–05 по журнальной сетке, HEX цвета
+ * с именем оттенка, вторая страница для фото (мудборд-герой + альбом).
+ * Бонус автономного файла: «Полная заметка (TXT)» и визитка в выбранной
+ * теме (v19 «Витрина»: Слоновая кость / Бургундия / Терруар) в конце отчёта.
  *
  * Инлайновые стили, сенсорная лента профиля, сжатые фото data-URL.
- * Открывается офлайн в любом браузере.
+ * Открывается офлайн в любом браузере; при печати честно разбивается на A4.
  */
-import type { TastingRecord, PalateOverrides } from '@/types/tasting';
+import type { TastingRecord, PalateOverrides, PhotoAttachment } from '@/types/tasting';
+import type { PhotoRole } from '@/types/wset';
 import { T, getTrLang } from '@/lib/tr';
+import { descriptorMetaOf } from '@/engine/structuralProfile';
 import type { ProfileAxis } from '@/engine/structuralProfile';
 import type { Digest } from './digest';
 import { buildTxt } from './serializers';
-import { PHOTO_ROLE_LABELS, QUALITY_OPTS } from '@/lib/catalog';
+import { styleFullLabel } from '@/lib/catalog';
 import { TYPE_WORDS, STYLE_TRIO, IDLE_TRIO, f1, ruDate, typeOf, type StyleTrio } from '@/lib/passport';
-import type { CardThemeId } from '@/lib/exportTheme';
+import { wineColorName } from '@/lib/colorName';
+import { luminance } from '@/lib/colorQuant';
+import type { PaletteSwatch } from '@/lib/colorQuant';
+import { PRINT_VERSION, type CardThemeId } from '@/lib/exportTheme';
 
 /* v22 hardening: + одинарная кавычка — полное закрытие атрибутного контекста
  * (все интерполяции в двойных кавычках, но защита не полагается на дисциплину). */
@@ -50,6 +55,72 @@ function shortDate(iso: string): string {
   return p.length === 3 ? `${p[2]}·${p[1]}·${(p[0] ?? '').slice(2)}` : esc(iso);
 }
 
+/* ── Editorial-хелперы (один-в-один с печатным листом v29) ───────────────── */
+
+const PHOTO_CAPTIONS: Record<PhotoRole, string> = {
+  label: 'аверс',
+  'label-back': 'реверс',
+  glass: 'бокал',
+  cork: 'пробка',
+  moodboard: 'мудборд',
+  other: 'фото',
+};
+
+const PHOTO_POS: Record<PhotoRole, string> = {
+  label: '50% 42%',
+  'label-back': '50% 16%',
+  glass: '50% 45%',
+  cork: '50% 50%',
+  moodboard: '50% 45%',
+  other: '50% 50%',
+};
+
+const FAMILY_PRINT: Record<string, [string, string]> = {
+  fruit: ['Фрукты', '#a0522d'],
+  floral: ['Цветы', '#b06a85'],
+  herbal: ['Травы', '#6e7f4f'],
+  spice: ['Специи', '#8a2f39'],
+  oak: ['Дуб', '#8a6a3f'],
+  ferment: ['Ферментация', '#7a6c8a'],
+  mineral: ['Минералы', '#4f7f8a'],
+  tertiary: ['Выдержка', '#6d4a3a'],
+};
+
+function kvRows(pairs: [string, string][]): string {
+  if (pairs.length === 0) return '<p class="na">—</p>';
+  return `<div class="kvgrid">${pairs
+    .map(([k, v]) => `<div class="${v.length > 44 ? 'kv kvw' : 'kv'}"><i>${esc(T(k))}</i><b>${esc(T(v))}</b></div>`)
+    .join('')}</div>`;
+}
+
+/** HEX + ближайшее имя оттенка («#C98C3C · янтарный»). */
+function hexNameLine(word: string, hex: string | null, fallback: string): string {
+  const h = (hex ?? fallback).toUpperCase();
+  const nm = wineColorName(hex ?? fallback);
+  return nm ? `${word} ${h} · ${esc(T(nm.name))}` : `${word} ${esc(h)}`;
+}
+
+function aromaChipsHtml(record: TastingRecord): string {
+  const entries = Object.entries(record.nose.aromas).sort((a, b) => b[1] - a[1]);
+  if (entries.length === 0) return '';
+  const fams = new Map<string, string[]>();
+  for (const [id, lvl] of entries) {
+    const d = descriptorMetaOf(id, record);
+    const key = d?.family ?? 'other';
+    const list = fams.get(key) ?? [];
+    list.push(`${d ? esc(T(d.label)) : esc(id)} ${'•'.repeat(lvl)}`);
+    fams.set(key, list);
+  }
+  return `<div class="chips">${[...fams.entries()]
+    .map(([fam, items]) => {
+      const [label, color] = FAMILY_PRINT[fam] ?? ['Другое', '#776d5c'];
+      return `<span class="fam"><b class="famname" style="color:${color}">${esc(T(label))}</b>${items
+        .map((it) => `<i>${it}</i>`)
+        .join('')}</span>`;
+    })
+    .join('')}</div>`;
+}
+
 /** Сенсорная лента строкой: бары по всем осям, отсутствие данных —
  *  честные пунктирные прочерки «н/о» на своих строках. */
 function sensoryBarsHtml(allAxes: ProfileAxis[], overrides: PalateOverrides): string {
@@ -76,17 +147,6 @@ function sensoryBarsHtml(allAxes: ProfileAxis[], overrides: PalateOverrides): st
   return `<div class="bars">${allAxes.map(row).join('')}${legend}</div>`;
 }
 
-function discSvg(record: TastingRecord, size = 34): string {
-  const style: StyleTrio = record.identity.style ? STYLE_TRIO[record.identity.style] ?? IDLE_TRIO : IDLE_TRIO;
-  const core = safeHex(record.eye.coreHex, style.trio[1] ?? '#7a2e35');
-  const rim = safeHex(record.eye.rimHex, style.trio[0] ?? core);
-  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <circle cx="50" cy="50" r="47" fill="${rim}"/>
-    <circle cx="50" cy="50" r="38" fill="${core}"/>
-    <circle cx="50" cy="50" r="43.5" fill="none" stroke="${rim}" stroke-width="6" stroke-opacity="0.6"/>
-  </svg>`;
-}
-
 function discSvgBig(record: TastingRecord, size = 110): string {
   const style: StyleTrio = record.identity.style ? STYLE_TRIO[record.identity.style] ?? IDLE_TRIO : IDLE_TRIO;
   const core = safeHex(record.eye.coreHex, style.trio[1] ?? '#4a3b3b');
@@ -99,15 +159,21 @@ function discSvgBig(record: TastingRecord, size = 110): string {
   </svg>`;
 }
 
-function table(pairs: [string, string][]): string {
-  if (pairs.length === 0) return '<p class="muted">—</p>';
-  return `<table>${pairs.map(([k, v]) => `<tr><th>${esc(T(k))}</th><td>${esc(T(v))}</td></tr>`).join('')}</table>`;
-}
-
 /* ── Визитка «Витрина» (строковая версия для автономного файла) ─────────── */
 
 function embossHtml(record: TastingRecord): string {
   return `<div class="ec-emboss" aria-hidden="true"><span>${esc(T('собрано'))}</span><i></i><span>${esc(T('в погреб'))}</span><em>${shortDate(record.identity.dateTasted)}</em></div>`;
+}
+
+function discSvg(record: TastingRecord, size = 34): string {
+  const style: StyleTrio = record.identity.style ? STYLE_TRIO[record.identity.style] ?? IDLE_TRIO : IDLE_TRIO;
+  const core = safeHex(record.eye.coreHex, style.trio[1] ?? '#7a2e35');
+  const rim = safeHex(record.eye.rimHex, style.trio[0] ?? core);
+  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <circle cx="50" cy="50" r="47" fill="${rim}"/>
+    <circle cx="50" cy="50" r="38" fill="${core}"/>
+    <circle cx="50" cy="50" r="43.5" fill="none" stroke="${rim}" stroke-width="6" stroke-opacity="0.6"/>
+  </svg>`;
 }
 
 function exportCardHtml(record: TastingRecord, theme: CardThemeId, recordNumber: number | null): string {
@@ -210,43 +276,274 @@ const CARD_CSS = `
   .ec-emboss em{font-style:normal;letter-spacing:.08em;margin-top:1px;color:rgba(0,0,0,.22)}
 `;
 
+/* ── Editorial CSS (зеркало печатного листа v29 из index.css) ────────────── */
+
+const SHEET_CSS = `
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#e9e3d6; color:#1b1712; font-family:'Bookman Old Style','URW Bookman',Charter,'Bitstream Charter',Georgia,'Times New Roman',serif; }
+  .sheet { --pe-accent:#8a2f39; --pe-ink:#1b1712; --pe-dim:#776d5c; --pe-hair:#ccc4b4;
+    max-width:760px; margin:26px auto; background:#fffefb; padding:36px 40px 30px;
+    box-shadow:0 8px 44px rgba(0,0,0,.16); border-top:6px solid #8a2f39;
+    font-size:13px; line-height:1.42; color:#1b1712; }
+  .sheet * { font-variant-numeric: tabular-nums; }
+  .p-mast { padding-bottom:12px; border-bottom:2px solid var(--pe-ink); }
+  .p-mkick { display:flex; justify-content:space-between; align-items:baseline; gap:16px; padding-bottom:6px;
+    border-bottom:1px solid var(--pe-hair); margin-bottom:12px; }
+  .p-kicker { font-size:10px; letter-spacing:.26em; text-transform:uppercase; color:var(--pe-accent); }
+  .p-mrec { font-size:11px; color:var(--pe-dim); letter-spacing:.06em; white-space:nowrap; }
+  .p-mmain { display:flex; gap:22px; align-items:center; }
+  .p-mtitle { flex:1; min-width:0; }
+  .p-name { font-size:30px; font-weight:700; line-height:1.08; margin:0 0 4px; letter-spacing:.005em; }
+  .p-name::first-letter { color:var(--pe-accent); }
+  .p-deck { font-style:italic; color:var(--pe-dim); margin:0; font-size:13px; }
+  .p-mside { display:flex; gap:12px; align-items:center; flex:none; }
+  .p-medal { position:relative; width:64px; height:64px; border-radius:50%; border:1.4px solid var(--pe-accent);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; flex:none; }
+  .p-medal:before { content:""; position:absolute; inset:3px; border-radius:50%; border:1px dashed var(--pe-accent); opacity:.5; }
+  .p-medal b { font-size:20px; line-height:1; color:var(--pe-accent); font-weight:700; }
+  .p-medal i { font-style:normal; font-size:6px; letter-spacing:.14em; text-transform:uppercase; color:var(--pe-dim);
+    text-align:center; line-height:1.5; }
+  .p-stamp { width:58px; margin:0; flex:none; }
+  .p-stamp img { width:58px; height:72px; object-fit:cover; display:block; border:1px solid var(--pe-hair); border-radius:2px; }
+  .p-stamp figcaption { font-size:7px; letter-spacing:.08em; text-transform:uppercase; color:var(--pe-dim);
+    text-align:center; margin-top:3px; white-space:nowrap; }
+  .p-factsbar { display:flex; margin-top:12px; border-top:1px solid var(--pe-hair); padding-top:7px; }
+  .p-fcol { flex:1; min-width:0; padding:0 10px; border-left:1px solid var(--pe-hair); }
+  .p-fcol:first-child { border-left:none; padding-left:0; }
+  .p-fcol i { display:block; font-style:normal; font-size:7.5px; letter-spacing:.2em; text-transform:uppercase;
+    color:var(--pe-accent); font-weight:700; margin-bottom:3px; }
+  .p-fcol b { font-weight:600; font-size:12.5px; line-height:1.25; display:block; }
+  .p-sec { margin-bottom:12px; }
+  .p-sechead { display:flex; align-items:baseline; gap:10px; margin:16px 0 7px; }
+  .p-sectitle { font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--pe-accent);
+    font-weight:700; white-space:nowrap; }
+  .p-secrule { flex:1; border-top:1px solid var(--pe-hair); position:relative; top:-3px; }
+  .p-secnum { font-size:10px; color:var(--pe-dim); letter-spacing:.08em; }
+  .kvgrid { display:grid; grid-template-columns:1fr 1fr; gap:3px 22px; }
+  .kv { display:flex; gap:8px; align-items:baseline; min-width:0; }
+  .kv i { font-style:normal; font-size:11px; color:var(--pe-dim); white-space:nowrap; }
+  .kv b { font-weight:600; font-size:13px; min-width:0; }
+  .kvw { grid-column:1 / -1; }
+  .na { color:#9a937f; }
+  .p-eyegrid { display:flex; gap:26px; align-items:center; }
+  .p-eyegrid .grow { flex:1; min-width:260px; }
+  .p-discw { flex:none; text-align:center; }
+  .p-discw i { display:block; font-style:normal; font-size:9.5px; color:var(--pe-dim); margin-top:3px;
+    letter-spacing:.04em; white-space:nowrap; }
+  .chips { display:flex; flex-wrap:wrap; gap:4px 16px; margin-top:9px; }
+  .fam { display:inline-flex; align-items:baseline; gap:6px; font-size:11.5px; }
+  .famname { font-weight:700; }
+  .fam i { font-style:normal; color:var(--pe-dim); }
+  .fam i:before { content:"·"; margin-right:5px; color:var(--pe-accent); }
+  .p-palgrid { display:flex; gap:26px; align-items:flex-start; }
+  .bars { flex:none; width:300px; }
+  .brow { display:grid; grid-template-columns:118px 1fr 58px; gap:10px; align-items:center; padding:4px 0; }
+  .bl { font-size:11.5px; color:#55504a; font-weight:600; }
+  .btrack { position:relative; display:block; height:9px; border-radius:999px; background:#f3efe6; border:1px solid #b9b2a0; }
+  .bfill { position:absolute; top:0; bottom:0; left:0; border-radius:999px; background:#1b1712; opacity:.82; }
+  .bticks { position:absolute; inset:0; border-radius:999px; background:repeating-linear-gradient(90deg, rgba(29,26,21,.10) 0 1px, transparent 1px 10%); }
+  .bval { font-size:11.5px; font-weight:400; text-align:right; line-height:1.2; }
+  .bval b { font-size:12.5px; font-weight:700; }
+  .bval i { display:block; font-style:normal; font-weight:400; font-size:9px; color:#9a937f; }
+  .btick { position:absolute; top:-2px; bottom:-2px; width:2px; border-radius:1px; background:#1b1712; opacity:.55; }
+  .bars-legend { font-size:9px; color:#9a937f; margin:4px 0 0; }
+  .brow-na .bl { color:#9a937f; font-weight:500; }
+  .btrack-na { display:block; height:9px; border-radius:999px; border:1px dashed #cfc7b2; }
+  .bna { font-size:10.5px; color:#9a937f; font-style:italic; text-align:right; }
+  .p-assoc { border-left:2px solid var(--pe-accent); padding-left:14px; }
+  .p-assockey { font-size:9px; letter-spacing:.2em; text-transform:uppercase; color:var(--pe-accent); font-weight:700; margin-bottom:3px; }
+  .p-assoctext { font-style:italic; font-size:14px; line-height:1.4; margin:0; }
+  .p-emojirow { display:flex; gap:9px; margin-top:9px; font-size:15px; line-height:1; }
+  .p-gastro { margin:9px 0 0; font-size:12.5px; }
+  .p-gastro i { font-style:normal; font-size:9px; letter-spacing:.12em; text-transform:uppercase; color:var(--pe-dim); margin-right:4px; }
+  .p-medianote { margin:9px 0 0; font-size:12px; color:var(--pe-dim); border-top:1px solid var(--pe-hair); padding-top:7px; }
+  .p-medianote b { color:var(--pe-ink); font-weight:600; }
+  .p-foot { margin-top:20px; border-top:1px solid var(--pe-hair); padding-top:8px; font-size:10px; color:var(--pe-dim);
+    display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; text-align:left; }
+  .p-page2 { margin-top:26px; }
+  .p-hero { margin:0 0 12px; }
+  .p-hero img { width:100%; display:block; border:1px solid var(--pe-hair); border-radius:3px; }
+  .p-herocap { display:flex; justify-content:space-between; align-items:baseline; gap:18px; margin-top:7px; }
+  .p-herocap b { font-style:italic; font-weight:400; font-size:16px; }
+  .p-herocap span { font-size:9px; color:var(--pe-dim); letter-spacing:.12em; text-transform:uppercase; white-space:nowrap; }
+  .p-galsec { margin-top:20px; }
+  .p-album2 { display:flex; flex-wrap:wrap; gap:11px; margin-top:8px; }
+  .p-album2 figure { flex:1 1 22%; min-width:130px; margin:0; }
+  .p-album2 img { width:100%; height:200px; object-fit:cover; display:block; border:1px solid var(--pe-hair); border-radius:2px; }
+  .p-album2 figcaption { font-size:8.5px; color:var(--pe-dim); letter-spacing:.1em; text-transform:uppercase;
+    text-align:center; margin-top:5px; }
+  .p-palstrip { margin-top:14px; }
+  .p-palkey { font-size:9px; letter-spacing:.2em; text-transform:uppercase; color:var(--pe-accent); font-weight:700; margin-bottom:5px; }
+  .p-palrow { display:flex; gap:7px; }
+  .p-palchip { flex:1; min-width:0; }
+  .p-palswatch { position:relative; display:block; height:34px; border-radius:3px; border:1px solid rgba(0,0,0,.35); }
+  .p-palswatch b { position:absolute; left:4px; top:1px; font-size:8px; font-weight:700; }
+  .p-palchip i { display:block; font-style:normal; font-size:8.5px; color:var(--pe-dim); margin-top:3px;
+    text-align:center; letter-spacing:.03em; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .p-palnote { font-size:8.5px; color:#9a937f; margin:4px 0 0; }
+  pre.notes { text-align:left; font:12px/1.5 ui-monospace,monospace; background:#faf7f2; padding:14px; border:1px solid var(--pe-hair);
+    white-space:pre-wrap; border-radius:6px; }
+  .vwrap { display:flex; justify-content:center; margin:10px 0 4px; }
+${CARD_CSS}
+  @media print {
+    body { background:#fff; }
+    .sheet { box-shadow:none; margin:0; max-width:none; padding:0; border-top:none; }
+    .p-sechead, .kvgrid, .p-eyegrid, .p-palgrid, .p-assoc, .p-hero, .p-album2 figure, .p-factsbar, .brow, .p-palstrip { break-inside:avoid; page-break-inside:avoid; }
+    .p-page2 { break-before:page; page-break-before:always; margin-top:0; }
+    @page { size:A4 portrait; margin:12mm 15mm; }
+  }
+`;
+
 /* ── Сборка файла ────────────────────────────────────────────────────────── */
 
-export function buildStandaloneHtml(record: TastingRecord, d: Digest, theme: CardThemeId, recordNumber: number | null): string {
+export function buildStandaloneHtml(
+  record: TastingRecord,
+  d: Digest,
+  theme: CardThemeId,
+  recordNumber: number | null,
+  /* v29.1: акцентные цвета картины (extractPalette мудборда) — считает
+   * ExportModal через photoPaletteOf() ДО сборки строки: сборка остаётся
+   * синхронной и без DOM. null (нет мудборда/сбой) — стрипа просто нет. */
+  mbPalette: PaletteSwatch[] | null = null,
+): string {
   const isPro = record.mode === 'sommelier-pro';
-  /* v22 hardening: числа окна приводятся явно — из бэкапа/IDB может прилететь
-   * произвольная строка (TS-типы не защищают рантайм). */
-  const winFrom = Number(record.conclusion.windowFrom);
-  const winTo = Number(record.conclusion.windowTo);
-  const ownWindow =
-    record.conclusion.windowFrom !== null && record.conclusion.windowTo !== null
-      && Number.isFinite(winFrom) && Number.isFinite(winTo)
-      ? `${Math.round(winFrom)}–${Math.round(winTo)}`
-      : null;
+  const id = record.identity;
 
+  /* ── живая шапка ── */
+  const score100 =
+    isPro && record.conclusion.score100 !== null && Number.isFinite(Number(record.conclusion.score100))
+      ? Math.round(Number(record.conclusion.score100))
+      : null;
+  const cardPhoto = record.cardPhotoId
+    ? record.photos.find((p) => p.id === record.cardPhotoId && p.dataUrl.startsWith('data:image/')) ?? null
+    : null;
+  const recLine = recordNumber !== null ? `${T('запись')} № ${recordNumber} · ${ruDate(id.dateTasted)}` : T('черновик');
+  const deck = [
+    id.vintage.trim() || (id.name ? 'NV' : null),
+    [id.region, id.country].filter(Boolean).join(', ') || null,
+  ]
+    .filter(Boolean)
+    .join(' — ');
+  const facts: [string, string][] = [];
+  const typeLineFull = styleFullLabel(id);
+  if (typeLineFull) facts.push([T('Тип'), T(typeLineFull)]);
+  if (id.grapes) facts.push([T('Сорта'), T(id.grapes)]);
+  if (id.abv !== null) facts.push([T('Алкоголь'), `${f1(id.abv)}%`]);
+  if (id.taster) facts.push([T('Дегустатор'), id.taster]);
+
+  const masthead = `
+  <header class="p-mast">
+    <div class="p-mkick">
+      <span class="p-kicker">${esc(T('Дегустационный лист'))} · SAT 2021 · ${esc(T('Сомелье Pro'))}</span>
+      <span class="p-mrec">${esc(recLine)}</span>
+    </div>
+    <div class="p-mmain">
+      <div class="p-mtitle">
+        <h1 class="p-name">${esc(d.title)}</h1>
+        ${deck ? `<p class="p-deck">${esc(deck)}</p>` : ''}
+      </div>
+      ${(score100 !== null || cardPhoto) ? `<div class="p-mside">
+        ${score100 !== null ? `<div class="p-medal"><b>${score100}</b><i>Parker<br>${esc(T('из 100'))}</i></div>` : ''}
+        ${cardPhoto ? `<figure class="p-stamp"><img src="${safePhotoSrc(cardPhoto.dataUrl)}" alt="" style="object-position:50% 14%"><figcaption>${esc(T('аверс'))} · ${esc(T('в шапке'))}</figcaption></figure>` : ''}
+      </div>` : ''}
+    </div>
+    ${facts.length > 0 ? `<div class="p-factsbar">${facts.map(([k, v]) => `<div class="p-fcol"><i>${esc(k)}</i><b>${esc(v)}</b></div>`).join('')}</div>` : ''}
+  </header>`;
+
+  /* ── Глаз ── */
+  const core = safeHex(record.eye.coreHex, '#4a3b3b');
+  const rim = safeHex(record.eye.rimHex, core);
+  const eyePairs = d.eye.filter(([k]) => k !== 'Диск (ядро/кайма)');
+  const eyeHtml = `
+  <section><div class="p-sechead"><span class="p-sectitle">${esc(T('Глаз'))}</span><span class="p-secrule"></span><span class="p-secnum">01</span></div>
+    <div class="p-eyegrid">
+      <div class="grow">${kvRows(eyePairs)}</div>
+      <div class="p-discw">${discSvgBig(record, 64)}
+        <i>${hexNameLine(T('ядро'), record.eye.coreHex, core)}</i>
+        <i>${hexNameLine(T('кайма'), record.eye.rimHex, rim)}</i>
+      </div>
+    </div></section>`;
+
+  /* ── Нос ── */
+  const chips = aromaChipsHtml(record);
+  const nosePairs = chips ? d.nose.filter(([k]) => k !== 'Ароматы') : d.nose;
+  const noseHtml = `
+  <section><div class="p-sechead"><span class="p-sectitle">${esc(T('Нос'))}</span><span class="p-secrule"></span><span class="p-secnum">02</span></div>
+    ${kvRows(nosePairs)}${chips}</section>`;
+
+  /* ── Рот · SAT ── */
+  const palateHtml = `
+  <section><div class="p-sechead"><span class="p-sectitle">${esc(T('Рот'))} · SAT</span><span class="p-secrule"></span><span class="p-secnum">03</span></div>
+    <div class="p-palgrid">
+      ${sensoryBarsHtml(d.profile.axes, record.palateOverrides ?? {})}
+      <div style="flex:1;min-width:260px">${kvRows(d.palate)}</div>
+    </div></section>`;
+
+  /* ── Итог · BLIC ── */
+  const conclHtml = `
+  <section><div class="p-sechead"><span class="p-sectitle">${esc(T('Итог'))} · BLIC</span><span class="p-secrule"></span><span class="p-secnum">04</span></div>
+    ${kvRows(d.conclusion)}</section>`;
+
+  /* ── Образ · Гастрономия ── */
+  const hasMedia = record.media.image || record.media.emojis.length > 0 || record.media.gastronomy.length > 0 || record.media.notes;
+  const mediaHtml = `
+  <section><div class="p-sechead"><span class="p-sectitle">${esc(T('Образ · Гастрономия'))}</span><span class="p-secrule"></span><span class="p-secnum">05</span></div>
+    <div class="p-assoc">
+      ${hasMedia ? `
+      ${record.media.image ? `<div class="p-assockey">${esc(T('Ассоциативный образ'))}</div><p class="p-assoctext">${esc(record.media.image)}</p>` : ''}
+      ${record.media.emojis.length > 0 ? `<div class="p-emojirow">${record.media.emojis.map((e) => `<span>${esc(e)}</span>`).join('')}</div>` : ''}
+      ${record.media.gastronomy.length > 0 ? `<p class="p-gastro"><i>${esc(T('Гастрономия'))}:</i> ${esc(record.media.gastronomy.join(' · '))}</p>` : ''}
+      ${record.media.notes ? `<p class="p-medianote"><b>${esc(T('Заметки'))}:</b> ${esc(record.media.notes)}</p>` : ''}` : '<p class="na">—</p>'}
+    </div></section>`;
+
+  /* ── Стр. 2: визуальная страница ── */
   const validPhotos = record.photos
     .filter((p) => p.dataUrl.startsWith('data:image/'))
-    .slice(0, 8)
-    .map((p) => {
-      const src = safePhotoSrc(p.dataUrl);
-      if (!src) return '';
-      const caption = esc(T(PHOTO_ROLE_LABELS[p.role] ?? p.role));
-      return `<figure class="photo"><img src="${src}" alt="${caption}"/><figcaption>${caption}</figcaption></figure>`;
-    })
-    .join('');
+    .map((p) => ({ p, src: safePhotoSrc(p.dataUrl) }))
+    .filter((x): x is { p: PhotoAttachment; src: string } => x.src !== null)
+    .slice(0, 8);
+  const moodboard = validPhotos.find((x) => x.p.role === 'moodboard') ?? null;
+  const hero = moodboard ?? (cardPhoto ? { p: cardPhoto, src: safePhotoSrc(cardPhoto.dataUrl) ?? '' } : null) ?? validPhotos[0] ?? null;
+  const album = validPhotos.filter((x) => x.p.id !== hero?.p.id);
+  const heroCap = record.media.image || d.title;
 
-  const qualityLabel = record.conclusion.quality
-    ? (QUALITY_OPTS.find((q) => q.value === record.conclusion.quality)?.label ?? '')
-    : null;
-
-  const hasPage2 = d.media.length > 0 || validPhotos !== '';
-  const page2 = hasPage2
-    ? `<div class="page2">
-        <div class="p2head"><span class="line"></span><span class="cap">${esc(T('страница 2'))} · ${esc(T('ассоциации и фотографии'))}</span><span class="line"></span></div>
-        ${d.media.length > 0 ? `<h2>${esc(T('Ассоциативный ряд'))}</h2><div class="card">${table(d.media)}</div>` : ''}
-        ${validPhotos ? `<h2>${esc(T('Фотографии'))}</h2><div class="photos">${validPhotos}</div>` : ''}
+  const page2 = validPhotos.length > 0
+    ? `<div class="p-page2">
+        <div class="p-mkick">
+          <span class="p-kicker">${esc(T('Визуальная страница'))} · ${esc(T('Мудборд и фотоальбом'))}</span>
+          <span class="p-mrec">${esc(recLine)}</span>
+        </div>
+        ${hero ? `<figure class="p-hero">
+          <img src="${hero.src}" alt="${esc(T(PHOTO_CAPTIONS[hero.p.role]))}" style="object-position:${PHOTO_POS[hero.p.role]};height:420px">
+          <figcaption class="p-herocap"><b>${esc(heroCap)}</b><span>${esc(T(PHOTO_CAPTIONS[hero.p.role]))}${record.media.image ? ` · ${esc(T('из ассоциативного образа'))}` : ''}</span></figcaption>
+        </figure>` : ''}
+        ${mbPalette && mbPalette.length > 0 ? `<div class="p-palstrip">
+          <div class="p-palkey">${esc(T('Акцентные цвета картины'))}</div>
+          <div class="p-palrow">${mbPalette
+            .map((sw) => {
+              const dark = luminance(sw.hex) < 0.55;
+              return `<div class="p-palchip"><span class="p-palswatch" style="background:${safeHex(sw.hex, '#776d5c')}"><b style="color:${dark ? 'rgba(255,255,255,.85)' : 'rgba(0,0,0,.62)'}">${Math.round(sw.weight * 100)}%</b></span><i>${esc(sw.hex.toUpperCase())}</i></div>`;
+            })
+            .join('')}</div>
+          <p class="p-palnote">${esc(T('Статистика снимка, а не вина: блики и баланс белого сдвигают оттенок.'))}</p>
+        </div>` : ''}
+        ${album.length > 0 ? `<div class="p-galsec">
+          <div class="p-sechead"><span class="p-sectitle">${esc(T('Фотоальбом'))}</span><span class="p-secrule"></span><span class="p-secnum">${album.length}</span></div>
+          <div class="p-album2">${album
+            .map(
+              (x) => `<figure><img src="${x.src}" alt="${esc(T(PHOTO_CAPTIONS[x.p.role]))}" style="object-position:${PHOTO_POS[x.p.role]}"><figcaption>${esc(T(PHOTO_CAPTIONS[x.p.role]))}</figcaption></figure>`,
+            )
+            .join('')}</div>
+        </div>` : ''}
       </div>`
     : '';
+
+  const foot = `
+  <footer class="p-foot">
+    <span>${esc(T('Учебный лист в духе WSET L3 SAT; не является официальным документом WSET.'))}</span>
+    <span>SAT Companion ${PRINT_VERSION} · editorial · ${esc(ruDate(id.dateTasted) || '—')}</span>
+  </footer>`;
 
   return `<!doctype html>
 <html lang="${getTrLang()}">
@@ -256,115 +553,22 @@ export function buildStandaloneHtml(record: TastingRecord, d: Digest, theme: Car
 <meta name="referrer" content="no-referrer"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>${esc(d.title)} — ${esc(T('Дегустационная карта'))}</title>
-<style>
-  :root { color-scheme: light; }
-  * { box-sizing: border-box; }
-  body { margin:0; background:#ece5d4; color:#2b241a; font:14px/1.55 Georgia,'Times New Roman',serif; }
-  .sheet { max-width:840px; margin:26px auto; background:#fbf8f1; padding:42px 50px; box-shadow:0 8px 44px rgba(0,0,0,.14); border-top:6px solid #8a1f2b; text-align:center; }
-  .sbrand { font-size:9.5px; letter-spacing:.26em; text-transform:uppercase; color:#8a1f2b; border-bottom:1px solid #e2d9c4; padding-bottom:8px; margin-bottom:14px; }
-  h1 { font-size:30px; margin:0 0 4px; letter-spacing:.01em; }
-  .sub { color:#6f6a5e; font-style:italic; margin-bottom:20px; }
-  .vwrap { display:flex; justify-content:center; margin:4px 0 20px; }
-  .meta { display:grid; grid-template-columns:1fr 1fr; gap:2px 26px; width:86%; margin:0 auto 6px; }
-  .mrow { display:flex; justify-content:space-between; gap:12px; border-bottom:1px dotted #d8d1c0; padding:3.5px 0; font-size:12.5px; text-align:left; }
-  .mrow b { color:#6f6a5e; font-weight:600; white-space:nowrap; }
-  h2 { font-size:12px; text-transform:uppercase; letter-spacing:.22em; color:#8a1f2b; margin:22px 0 8px; font-weight:700; }
-  .card { background:#fff; border:1px solid #e4ddcc; border-radius:6px; padding:16px 18px; width:86%; margin:0 auto; text-align:left; }
-  table { width:100%; border-collapse:collapse; font-size:13px; }
-  th { text-align:left; color:#6f6a5e; font-weight:600; width:215px; padding:3.5px 12px 3.5px 0; vertical-align:top; }
-  td { padding:3.5px 0; }
-  .viz { display:flex; gap:26px; align-items:center; justify-content:center; flex-wrap:wrap; margin:4px 0; }
-  .bars { flex:1; min-width:280px; max-width:430px; }
-  .brow { display:grid; grid-template-columns:118px 1fr 58px; gap:10px; align-items:center; padding:4px 0; }
-  .bl { font-size:12.5px; color:#55504a; font-weight:600; }
-  .btrack { position:relative; display:block; height:10px; border-radius:999px; background:#f3efe6; border:1px solid #ddd6c8; }
-  .bfill { position:absolute; top:0; bottom:0; left:0; border-radius:999px; background:linear-gradient(90deg,#8a1f2b,#b3524a); }
-  .bticks { position:absolute; inset:0; border-radius:999px; background:repeating-linear-gradient(90deg, rgba(29,26,21,.10) 0 1px, transparent 1px 10%); }
-  .bval { font-size:12.5px; font-weight:700; color:#8a1f2b; text-align:right; font-variant-numeric:tabular-nums; line-height:1.2; }
-  .bval i { display:block; font-style:normal; font-weight:400; font-size:9px; color:#9a937f; }
-  .btick { position:absolute; top:-2px; bottom:-2px; width:2px; border-radius:1px; background:#1d1a15; opacity:.55; }
-  .bars-legend { font-size:9px; color:#9a937f; margin:4px 0 0; }
-  .brow-na .bl { color:#9a937f; font-weight:500; }
-  .btrack-na { display:block; height:10px; border-radius:999px; border:1px dashed #cfc7b2; }
-  .bna { font-size:10.5px; color:#9a937f; font-style:italic; text-align:right; }
-  .muted { color:#9a937f; }
-  .pills { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; justify-content:center; }
-  .pill { border:1px solid #8a1f2b; color:#8a1f2b; padding:3px 12px; border-radius:999px; font-size:11px; letter-spacing:.08em; }
-  .photos { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
-  .photo { margin:0; width:200px; break-inside:avoid; }
-  .photo img { width:100%; border-radius:6px; display:block; }
-  .photo figcaption { font-size:11px; color:#9a937f; text-transform:uppercase; letter-spacing:.14em; padding-top:4px; }
-  .page2 { margin-top:26px; }
-  .p2head { display:flex; align-items:center; gap:14px; margin:6px 0 4px; }
-  .p2head .line { flex:1; height:1px; background:linear-gradient(90deg,transparent,#c9bd9d,transparent); }
-  .p2head .cap { font-size:9.5px; letter-spacing:.3em; text-transform:uppercase; color:#8a1f2b; white-space:nowrap; }
-  footer { margin-top:30px; border-top:1px solid #e4ddcc; padding-top:12px; font-size:11.5px; color:#9a937f; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; text-align:left; }
-  pre.notes { text-align:left; font:12.5px/1.5 ui-monospace,monospace; background:#faf7f2; padding:14px; border:1px solid #e4ddcc; white-space:pre-wrap; border-radius:6px; }
-${CARD_CSS}
-  @media print {
-    body { background:#fff; }
-    .sheet { box-shadow:none; margin:0; max-width:none; padding:0; }
-    h2, .card, .viz, table, .photo, .p2head { break-inside:avoid; page-break-inside:avoid; }
-    .page2 { break-before:page; page-break-before:always; margin-top:0; }
-    @page { size:A4 portrait; margin:12mm 15mm; }
-  }
-</style>
+<style>${SHEET_CSS}</style>
 </head>
 <body>
 <div class="sheet">
-  <div class="sbrand">Systematic Approach to Tasting® (SAT) · Level 3 · ${esc(T('Дегустационная карта'))}</div>
-  <h1>${esc(d.title)}</h1>
-  <div class="sub">${esc(d.subtitle)}</div>
-  <div class="vwrap">${exportCardHtml(record, theme, recordNumber)}</div>
-
-  ${d.meta.length > 0 ? `<div class="meta">${d.meta.map(([k, v]) => `<div class="mrow"><b>${esc(T(k))}</b><span>${esc(T(v))}</span></div>`).join('')}</div>` : ''}
-
-  <h2>${esc(T('Визуальный паспорт'))}</h2>
-  <div class="card"><div class="viz">
-    ${discSvgBig(record)}
-    <div style="flex:1;min-width:260px">${table(d.eye)}</div>
-  </div></div>
-
-  <h2>${esc(T('Нос'))}</h2>
-  <div class="card">${table(d.nose)}</div>
-
-  <h2>${esc(T('Рот'))}</h2>
-  <div class="card">${table(d.palate)}</div>
-
-  <h2>${esc(T('Структурный профиль (0–10)'))}</h2>
-  <div class="card"><div class="viz">
-    ${sensoryBarsHtml(d.profile.axes, record.palateOverrides ?? {})}
-    <div style="flex:1;min-width:260px">${table(d.profile.axes.map((a) => {
-      const feel = (record.palateOverrides ?? {})[a.key];
-      const contribs = a.contributions.map((c) => `${esc(T(c.label))} ${c.delta >= 0 ? '+' : ''}${c.delta}`).join(', ') || T('база');
-      const val = typeof feel === 'number'
-        ? `${feel.toFixed(1)}/10 (${esc(T('расчёт'))} ${a.value.toFixed(1)})`
-        : `${a.value.toFixed(1)}/10`;
-      return [T(a.label), `${val} — ${contribs}`] as [string, string];
-    }))}</div>
-  </div></div>
-
-  <h2>${esc(T('Итог'))} · BLIC</h2>
-  <div class="card">
-    ${table(d.conclusion)}
-    <div class="pills">
-      ${qualityLabel ? `<span class="pill">${esc(T(qualityLabel))}</span>` : ''}
-      ${isPro && record.conclusion.score100 !== null && Number.isFinite(Number(record.conclusion.score100))
-        ? `<span class="pill">${Math.round(Number(record.conclusion.score100))}/100</span>` : ''}
-      ${isPro ? `<span class="pill">${esc(T(d.serving.temperature))}</span>` : ''}
-      ${(isPro ? d.serving.window : ownWindow) ? `<span class="pill">${esc(T('Окно питья'))}: ${esc(isPro ? T(d.serving.window) : (ownWindow ?? ''))}</span>` : ''}
-    </div>
-  </div>
-
+  ${masthead}
+  ${eyeHtml}
+  ${noseHtml}
+  ${palateHtml}
+  ${conclHtml}
+  ${mediaHtml}
+  ${foot}
   ${page2}
-
-  <h2>${esc(T('Полная заметка (TXT)'))}</h2>
+  <h2 class="p-sechead"><span class="p-sectitle">${esc(T('Полная заметка (TXT)'))}</span><span class="p-secrule"></span></h2>
   <pre class="notes">${esc(buildTxt(record, d))}</pre>
-
-  <footer>
-    <span>${esc(T('Дегустационный компаньон'))} · Systematic Approach to Tasting® (SAT) · Level 3</span>
-    <span>${esc(record.identity.taster || '—')} · ${esc(record.identity.dateTasted || '—')}</span>
-  </footer>
+  <div class="p-sechead"><span class="p-sectitle">${esc(T('Визитка'))}</span><span class="p-secrule"></span></div>
+  <div class="vwrap">${exportCardHtml(record, theme, recordNumber)}</div>
 </div>
 </body>
 </html>`;

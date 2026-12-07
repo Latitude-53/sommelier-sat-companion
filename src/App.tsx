@@ -21,7 +21,7 @@ import { LangProvider, useLang } from '@/lib/i18n';
 import { useSwipeNav } from '@/lib/useSwipeNav';
 import { vibrate } from '@/lib/haptics';
 import { SECTION_ORDER, type SectionKey } from '@/state/completion';
-import { getCardTheme, setCardTheme, type CardThemeId } from '@/lib/exportTheme';
+import { getCardTheme, setCardTheme, getPrintMono, setPrintMono, type CardThemeId } from '@/lib/exportTheme';
 import { uuid } from '@/lib/uuid';
 import { T } from '@/lib/tr';
 import type { PhotoRole } from '@/types/wset';
@@ -79,6 +79,8 @@ function AppShell() {
   const [dirty, setDirty] = useState(false);
   /* v19: тема экспортной визитки («Витрина») — настройка вывода, живёт в localStorage. */
   const [cardTheme, setCardThemeState] = useState<CardThemeId>(() => getCardTheme());
+  /* v29: палитра печатного листа — editorial в цвете или ч/б (настройка вывода). */
+  const [printMono, setPrintMonoState] = useState<boolean>(() => getPrintMono());
   const firstRender = useRef(true);
 
   /* v19: раздел «Ассоциации» — Pro-поверхность; в WSET-проходе его нет
@@ -280,13 +282,18 @@ function AppShell() {
           setCardTheme(id);
           setCardThemeState(id);
         }}
+        printMono={printMono}
+        onMonoChange={(v) => {
+          setPrintMono(v);
+          setPrintMonoState(v);
+        }}
       />
       <CellarLibraryModal open={libraryOpen} onClose={() => setLibraryOpen(false)} />
       </div>
 
       {/* Печатная карта: вне .app-shell, скрыта на экране, видна только при печати */}
       <div className="print-root" aria-hidden>
-        <PrintableTastingSheet record={record} digest={digest} theme={cardTheme} />
+        <PrintableTastingSheet record={record} digest={digest} mono={printMono} />
       </div>
     </>
   );

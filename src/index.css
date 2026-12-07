@@ -208,10 +208,514 @@ input[type='range'].sommelier-range::-moz-range-thumb {
   display: none;
 }
 
+/* ── Печатный лист «editorial» (v29) ──────────────────────────────────────
+   Перенос одобренного редизайна печати v1→v3: живая шапка, секции 01–05,
+   футер «стр. N из M». Палитра: белый + гранат #8a2f39; ч/б (data-mono)
+   меняет одну переменную и обесцвечивает фото. Шрифты: Bookman/Charter
+   с веб-фолбэками Georgia/'Times New Roman' — лист у пользователя может
+   чуть отличаться от PDF-образца, это договорённость.                    */
+.p-sheet {
+  --pe-accent: #8a2f39;
+  --pe-ink: #1b1712;
+  --pe-dim: #776d5c;
+  --pe-hair: #ccc4b4;
+  --pe-serif: 'Bookman Old Style', 'URW Bookman', Charter, 'Bitstream Charter', Georgia, 'Times New Roman', serif;
+  font-family: var(--pe-serif);
+  color: var(--pe-ink);
+  font-size: 12px;
+  line-height: 1.42;
+}
+.p-sheet[data-mono='1'] {
+  --pe-accent: #1b1712;
+}
+.p-sheet[data-mono='1'] .p-hero img,
+.p-sheet[data-mono='1'] .p-stamp img,
+.p-sheet[data-mono='1'] .p-album2 img,
+.p-sheet[data-mono='1'] .p-discw svg,
+.p-sheet[data-mono='1'] .p-palswatch {
+  filter: grayscale(1);
+}
+
+/* живая шапка (masthead) */
+.p-mast {
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--pe-ink);
+}
+.p-mkick {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--pe-hair);
+  margin-bottom: 10px;
+}
+.p-kicker {
+  font-size: 9.5px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--pe-accent);
+}
+.p-mrec {
+  font-size: 10px;
+  color: var(--pe-dim);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.p-mmain {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+}
+.p-mtitle {
+  flex: 1;
+  min-width: 0;
+}
+.p-name {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.08;
+  margin: 0;
+  letter-spacing: 0.005em;
+}
+.p-name::first-letter {
+  color: var(--pe-accent);
+}
+.p-deck {
+  font-style: italic;
+  color: var(--pe-dim);
+  margin-top: 4px;
+  font-size: 12px;
+}
+.p-mside {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex: none;
+}
+.p-medal {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 1.2px solid var(--pe-accent);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.p-medal::before {
+  content: '';
+  position: absolute;
+  inset: 2.5px;
+  border-radius: 50%;
+  border: 0.8px dashed var(--pe-accent);
+  opacity: 0.5;
+}
+.p-medal b {
+  font-size: 19px;
+  line-height: 1;
+  color: var(--pe-accent);
+  font-weight: 700;
+}
+.p-medal i {
+  font-style: normal;
+  font-size: 5.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pe-dim);
+  text-align: center;
+  line-height: 1.5;
+}
+.p-stamp {
+  width: 56px;
+  margin: 0;
+  flex: none;
+}
+.p-stamp img {
+  width: 56px;
+  height: 70px;
+  object-fit: cover;
+  display: block;
+  border: 1px solid var(--pe-hair);
+  border-radius: 2px;
+}
+.p-stamp figcaption {
+  font-size: 6.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pe-dim);
+  text-align: center;
+  margin-top: 3px;
+  white-space: nowrap;
+}
+.p-factsbar {
+  display: flex;
+  margin-top: 10px;
+  border-top: 1px solid var(--pe-hair);
+  padding-top: 6px;
+}
+.p-fcol {
+  flex: 1;
+  min-width: 0;
+  padding: 0 10px;
+  border-left: 1px solid var(--pe-hair);
+}
+.p-fcol:first-child {
+  border-left: none;
+  padding-left: 0;
+}
+.p-fcol i {
+  display: block;
+  font-style: normal;
+  font-size: 7px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--pe-accent);
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+.p-fcol b {
+  font-weight: 600;
+  font-size: 11.5px;
+  line-height: 1.25;
+  display: block;
+}
+
+/* секции 01–05 */
+.p-sec {
+  margin-bottom: 8px;
+}
+.p-sechead {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 10px 0 5px;
+}
+.p-sectitle {
+  font-size: 10.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--pe-accent);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.p-secrule {
+  flex: 1;
+  border-top: 1px solid var(--pe-hair);
+  position: relative;
+  top: -3px;
+}
+.p-secnum {
+  font-size: 9px;
+  color: var(--pe-dim);
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* KV-строки editorial */
+.p-kvgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 20px;
+}
+.p-kv {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  min-width: 0;
+}
+.p-kv i {
+  font-style: normal;
+  font-size: 10px;
+  color: var(--pe-dim);
+  white-space: nowrap;
+}
+.p-kv b {
+  font-weight: 600;
+  font-size: 12px;
+  min-width: 0;
+}
+.p-kvw {
+  grid-column: 1 / -1;
+}
+.p-na {
+  color: #9a937f;
+}
+
+/* Глаз: диск + подписи HEX/имя оттенка */
+.p-eyegrid {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+.p-discw {
+  flex: none;
+  text-align: center;
+}
+.p-discw i {
+  display: block;
+  font-style: normal;
+  font-size: 9px;
+  color: var(--pe-dim);
+  margin-top: 2px;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.p-grow {
+  flex: 1;
+  min-width: 260px;
+}
+
+/* Нос: чипы ароматов по семействам */
+.p-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 8px;
+}
+.p-fam {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 11px;
+}
+.p-famname {
+  font-weight: 700;
+}
+.p-fam i {
+  font-style: normal;
+  color: var(--pe-dim);
+}
+.p-fam i::before {
+  content: '·';
+  margin-right: 5px;
+  color: var(--pe-accent);
+}
+
+/* Рот · SAT: лента профиля + SAT-таблица */
+.p-palgrid {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+.p-bars {
+  flex: none;
+}
+
+/* Образ · Гастрономия */
+.p-assoc {
+  border-left: 2px solid var(--pe-accent);
+  padding-left: 12px;
+}
+.p-assockey {
+  font-size: 8.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--pe-accent);
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+.p-assoctext {
+  font-style: italic;
+  font-size: 13px;
+  line-height: 1.4;
+  margin: 0;
+}
+.p-emojirow {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1;
+}
+.p-gastro {
+  margin-top: 8px;
+  font-size: 11.5px;
+  margin-bottom: 0;
+}
+.p-gastro i {
+  font-style: normal;
+  font-size: 8.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pe-dim);
+  margin-right: 4px;
+}
+.p-medianote {
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--pe-dim);
+  border-top: 1px solid var(--pe-hair);
+  padding-top: 6px;
+  margin-bottom: 0;
+}
+.p-medianote b {
+  color: var(--pe-ink);
+  font-weight: 600;
+}
+
+/* футер */
+.p-foot {
+  margin-top: 12px;
+  border-top: 1px solid var(--pe-hair);
+  padding-top: 7px;
+  font-size: 9.5px;
+  color: var(--pe-dim);
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  text-align: left;
+}
+.p-footver {
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Страница 2 · визуальная страница (мудборд-герой + альбом) ──────────── */
+.p-page2 {
+  break-before: page;
+  page-break-before: always;
+}
+.p-mkick2 {
+  margin-bottom: 8px;
+}
+.p-hero {
+  margin: 0 0 10px;
+}
+.p-hero img {
+  width: 100%;
+  display: block;
+  border: 1px solid var(--pe-hair);
+  border-radius: 3px;
+}
+.p-herocap {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 18px;
+  margin-top: 6px;
+}
+.p-herocap b {
+  font-style: italic;
+  font-weight: 400;
+  font-size: 14.5px;
+}
+.p-herocap span {
+  font-size: 8.5px;
+  color: var(--pe-dim);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.p-galsec {
+  margin-top: 18px;
+}
+.p-album2 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+.p-album2 figure {
+  flex: 1 1 22%;
+  min-width: 118px;
+  margin: 0;
+}
+.p-album2 img {
+  width: 100%;
+  height: 55mm;
+  object-fit: cover;
+  display: block;
+  border: 1px solid var(--pe-hair);
+  border-radius: 2px;
+}
+.p-album2 figcaption {
+  font-size: 8px;
+  color: var(--pe-dim);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: center;
+  margin-top: 4px;
+}
+
+/* v29.1: «Акцентные цвета картины» — стрип палитры мудборда под героем стр. 2.
+   Те же 6 свотчей extractPalette, что в приложении: вес в % + HEX под цветом,
+   честная сноска «статистика снимка, а не вина». В ч/б — grayscale с фото. */
+.p-palstrip {
+  margin-top: 9px;
+}
+.p-palkey {
+  font-size: 8.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--pe-accent);
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.p-palrow {
+  display: flex;
+  gap: 6px;
+}
+.p-palchip {
+  flex: 1;
+  min-width: 0;
+}
+.p-palswatch {
+  position: relative;
+  display: block;
+  height: 30px;
+  border-radius: 3px;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+}
+.p-palswatch b {
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  font-size: 7.5px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.p-palchip i {
+  display: block;
+  font-style: normal;
+  font-size: 8px;
+  color: var(--pe-dim);
+  margin-top: 2px;
+  text-align: center;
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.p-palnote {
+  font-size: 8px;
+  color: #9a937f;
+  margin: 3px 0 0;
+}
+
 @media print {
+  /* «стр. N из M» — @page margin box (Chromium 131+; в остальных тихо не печатается).
+     Язык — через var на :root (html[lang] ставит LangProvider). */
+  :root {
+    --pg-page: 'стр. ' counter(page) ' из ' counter(pages);
+  }
+  :root:lang(en) {
+    --pg-page: 'p. ' counter(page) ' of ' counter(pages);
+  }
   @page {
     size: A4 portrait;
     margin: 12mm 15mm 16mm;
+    @bottom-right {
+      content: var(--pg-page);
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 8px;
+      color: #776d5c;
+      letter-spacing: 0.04em;
+    }
   }
 
   html,
@@ -239,218 +743,6 @@ input[type='range'].sommelier-range::-moz-range-thumb {
   .pb-new {
     break-before: page;
     page-break-before: always;
-  }
-
-  /* Нумерация страниц (не печатается в старых движках без поддержки — деградация мягкая) */
-  .print-page-no::after {
-    content: counter(page) ' / ' counter(pages);
-  }
-
-  a {
-    text-decoration: none;
-    color: inherit;
-  }
-
-  /* ── Печатная карта «Витрина» (v19): одна центральная ось ─────────────
-     Шапка: бренд-строка → имя → визитка в теме пользователя с тиснением.
-     Мета и секции SAT — плашки по центральной оси. Ассоциации и фото —
-     вторая страница (.p-page2), печатается только если заполнена.        */
-  .p-sheet {
-    font-family: Georgia, 'Times New Roman', serif;
-    color: #2b241a;
-    font-size: 12.5px;
-    line-height: 1.5;
-    text-align: center;
-  }
-  .p-head {
-    margin-bottom: 4px;
-  }
-  .p-brandline {
-    font-size: 9px;
-    letter-spacing: 0.26em;
-    text-transform: uppercase;
-    color: #8a1f2b;
-    border-bottom: 1px solid #e2d9c4;
-    padding-bottom: 6px;
-    margin-bottom: 12px;
-  }
-  .p-title {
-    font-size: 26px;
-    font-weight: 600;
-    margin: 0 0 2px;
-    letter-spacing: 0.01em;
-  }
-  .p-sub {
-    font-style: italic;
-    color: #6f6a5e;
-    margin-bottom: 12px;
-  }
-  .p-vwrap {
-    display: flex;
-    justify-content: center;
-    margin: 4px 0 8px;
-  }
-  .p-vwrap .ec-card {
-    max-width: 400px;
-  }
-  .p-meta {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 2px 24px;
-    width: 86%;
-    margin: 0 auto 4px;
-  }
-  .p-mrow {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    border-bottom: 1px dotted #d8d1c0;
-    padding: 3px 0;
-    font-size: 11.5px;
-    text-align: left;
-  }
-  .p-mrow b {
-    color: #6f6a5e;
-    font-weight: 600;
-    white-space: nowrap;
-  }
-  .p-sec {
-    margin-bottom: 4px;
-  }
-  .p-h2 {
-    font-size: 11.5px;
-    text-transform: uppercase;
-    letter-spacing: 0.22em;
-    color: #8a1f2b;
-    margin: 14px 0 6px;
-    font-weight: 700;
-  }
-  .p-card {
-    background: #ffffff;
-    border: 1px solid #e4ddcc;
-    border-radius: 5px;
-    padding: 12px 14px;
-    width: 86%;
-    margin: 0 auto;
-    text-align: left;
-  }
-  .p-flex {
-    display: flex;
-    gap: 22px;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-  }
-  .p-disc {
-    flex: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .p-grow {
-    flex: 1;
-    min-width: 240px;
-  }
-  .p-bars {
-    flex: 1;
-    min-width: 250px;
-    max-width: 420px;
-  }
-  .p-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 11.5px;
-  }
-  .p-table th {
-    text-align: left;
-    color: #6f6a5e;
-    font-weight: 600;
-    width: 200px;
-    padding: 3px 10px 3px 0;
-    vertical-align: top;
-  }
-  .p-table td {
-    padding: 3px 0;
-  }
-  .p-muted {
-    color: #9a937f;
-  }
-  .p-num {
-    font-size: 12.5px;
-  }
-  .p-pills {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-top: 8px;
-    justify-content: center;
-  }
-  .p-pill {
-    border: 1px solid #8a1f2b;
-    color: #8a1f2b;
-    padding: 2.5px 11px;
-    border-radius: 999px;
-    font-size: 10px;
-    letter-spacing: 0.08em;
-  }
-  .p-footer {
-    margin-top: 20px;
-    border-top: 1px solid #e4ddcc;
-    padding-top: 9px;
-    font-size: 10px;
-    color: #9a937f;
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-    text-align: left;
-  }
-
-  /* ── Страница 2 · ассоциации и фотографии (опциональная) ────────────── */
-  .p-page2 {
-    break-before: page;
-    page-break-before: always;
-  }
-  .p-page2-head {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 0 0 10px;
-  }
-  .p-page2-line {
-    flex: 1;
-    height: 0;
-    border-top: 1px solid #c9bd9d;
-  }
-  .p-page2-cap {
-    font-size: 9px;
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
-    color: #8a1f2b;
-    white-space: nowrap;
-  }
-  .p-photos {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-  .p-photo {
-    margin: 0;
-    width: 190px;
-  }
-  .p-photo img {
-    width: 100%;
-    border-radius: 6px;
-    display: block;
-  }
-  .p-photo figcaption {
-    font-size: 9.5px;
-    color: #9a937f;
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-    padding-top: 4px;
-    text-align: center;
   }
 
   /* ── Экспортная визитка: темы V1/V3/V7 + тиснение «П4» ────────────────

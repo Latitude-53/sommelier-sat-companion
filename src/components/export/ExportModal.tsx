@@ -7,6 +7,7 @@ import { useTasting } from '@/state/TastingProvider';
 import { buildDigest } from './digest';
 import { buildMarkdownCard, buildTxt } from './serializers';
 import { buildStandaloneHtml, downloadFile, fileSlug } from './buildStandaloneHtml';
+import { photoPaletteOf } from '@/lib/usePhotoPalette';
 import { useRecordNumber } from './useRecordNumber';
 import { CARD_THEMES, type CardThemeId } from '@/lib/exportTheme';
 import confetti from 'canvas-confetti';
@@ -14,6 +15,32 @@ import { useLang } from '@/lib/i18n';
 import { T } from '@/lib/tr';
 
 type Tab = 'print' | 'html' | 'text' | 'backup';
+
+/** Выбор палитры печатного листа (v29): editorial в цвете или ч/б (тонер, лаконичный PDF). */
+function MonoPicker({ value, onChange }: { value: boolean; onChange: (v: boolean) => void }) {
+  const opt = (active: boolean): string =>
+    `min-h-[40px] pl-2.5 pr-3.5 rounded-xl text-[12.5px] border inline-flex items-center gap-2 transition ${
+      active ? 'border-gold bg-gold/12 text-gold-soft font-semibold' : 'border-hairline text-ink-dim hover:text-ink'
+    }`;
+  return (
+    <div className="rounded-xl border border-hairline bg-cellar-deep/40 p-3">
+      <div className="flex items-center justify-between gap-2 flex-wrap mb-2">
+        <h4 className="text-[12px] uppercase tracking-widest text-ink-faint">{T('Палитра печати')}</h4>
+        <span className="text-[10.5px] text-ink-faint">{T('PDF — «Сохранить как PDF» в диалоге печати')}</span>
+      </div>
+      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={T('Палитра печати')}>
+        <button data-noswipe type="button" role="radio" aria-checked={!value} onClick={() => onChange(false)} className={opt(!value)}>
+          <span className="w-6 h-6 rounded-md border border-black/20 shrink-0" style={{ background: 'linear-gradient(135deg, #ffffff 0 55%, #8a2f39 55% 100%)' }} aria-hidden />
+          {T('Цвет')}
+        </button>
+        <button data-noswipe type="button" role="radio" aria-checked={value} onClick={() => onChange(true)} className={opt(value)}>
+          <span className="w-6 h-6 rounded-md border border-black/20 shrink-0" style={{ background: 'linear-gradient(135deg, #ffffff 0 55%, #1b1712 55% 100%)' }} aria-hidden />
+          {T('Ч-Б')}
+        </button>
+      </div>
+    </div>
+  );
+}
 
 /** Выбор темы экспортной визитки (v19 «Витрина»): 3 печатные бумаги. */
 function ThemePicker({ value, onChange }: { value: CardThemeId; onChange: (id: CardThemeId) => void }) {
@@ -51,9 +78,8 @@ function ThemePicker({ value, onChange }: { value: CardThemeId; onChange: (id: C
 }
 
 /**
- * Модальное окно экспорта (v19): печать/PDF «Витрина», автономный HTML,
- * TXT, MD-карточка, бэкап JSON. Печать — одна центральная ось, визитка
- * в выбранной теме с тиснением, ассоциации и фото — на второй странице.
+ * Модальное окно экспорта (v29): печать/PDF «editorial» (палитра цвет/ч-б),
+ * автономный HTML (editorial-лист + визитка в теме), TXT, MD-карточка, бэкап.
  */
 export function ExportModal({
   open,
@@ -61,12 +87,17 @@ export function ExportModal({
   onPrint,
   theme,
   onThemeChange,
+  printMono,
+  onMonoChange,
 }: {
   open: boolean;
   onClose: () => void;
   onPrint: () => void;
   theme: CardThemeId;
   onThemeChange: (id: CardThemeId) => void;
+  /** Палитра печатного листа (v29): false — цвет, true — ч/б. */
+  printMono: boolean;
+  onMonoChange: (v: boolean) => void;
 }) {
   const { record, exportBackup } = useTasting();
   const { lang } = useLang();
@@ -114,9 +145,9 @@ export function ExportModal({
       {tab === 'print' && (
         <div className="space-y-3">
           <p className="text-[13px] text-ink-dim leading-relaxed">
-            {T('Лист A4 «Витрина»: одна центральная ось — визитка в выбранной теме с тихим тиснением, мета и секции SAT по центру. Фотографии и ассоциативный ряд живут на второй странице и печатаются, только если заполнены. «Сохранить как PDF» — на любом устройстве, включая iOS и Android.')}
+            {T('Лист A4 «editorial»: живая шапка из данных записи (kicker, медаль Паркера, штамп фото), секции 01–05 по журнальной сетке, HEX цвета с именем оттенка («янтарный», «рубиновый»). Фото и мудборд живут на второй странице — под мудбордом строятся акцентные цвета картины. «Сохранить как PDF» — в диалоге печати, включая iOS и Android.')}
           </p>
-          <ThemePicker value={theme} onChange={onThemeChange} />
+          <MonoPicker value={printMono} onChange={onMonoChange} />
           <Button
             variant="gold"
             icon={<Printer size={16} />}
@@ -133,16 +164,22 @@ export function ExportModal({
       {tab === 'html' && (
         <div className="space-y-3">
           <p className="text-[13px] text-ink-dim leading-relaxed">
-            {T('Самодостаточный файл в той же дизайн-системе: визитка с тиснением, секции по центральной оси, вторая страница для фото и ассоциаций. Открывается офлайн и печатается в тот же лист A4.')}
+            {T('Тот же editorial-лист в самодостаточном файле: секции 01–05, вторая страница для фото с акцентными цветами картины, визитка в выбранной теме в конце отчёта. Открывается офлайн и печатается в тот же лист A4.')}
           </p>
           <ThemePicker value={theme} onChange={onThemeChange} />
           <Button
             variant="gold"
             icon={<Download size={16} />}
             onClick={() => {
-              downloadFile(buildStandaloneHtml(record, digest, theme, recordNumber), `${slug}.html`, 'text/html');
-              doConfetti();
-              toast(T('HTML-отчёт скачан'));
+              /* v29.1: палитра мудборда считается до сборки строки (сборка остаётся
+               * синхронной). Сбой разбора снимка → null: файл всё равно скачивается. */
+              const mb =
+                record.photos.find((p) => p.role === 'moodboard' && p.dataUrl.startsWith('data:image/')) ?? null;
+              void photoPaletteOf(mb).then((pal) => {
+                downloadFile(buildStandaloneHtml(record, digest, theme, recordNumber, pal), `${slug}.html`, 'text/html');
+                doConfetti();
+                toast(T('HTML-отчёт скачан'));
+              });
             }}
           >
             {T('Скачать HTML-отчёт')}
