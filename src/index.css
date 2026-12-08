@@ -228,9 +228,9 @@ input[type='range'].sommelier-range::-moz-range-thumb {
 .p-sheet[data-mono='1'] {
   --pe-accent: #1b1712;
 }
-.p-sheet[data-mono='1'] .p-hero img,
+.p-sheet[data-mono='1'] .p-heroFr img,
 .p-sheet[data-mono='1'] .p-stamp img,
-.p-sheet[data-mono='1'] .p-album2 img,
+.p-sheet[data-mono='1'] .p-jfr img,
 .p-sheet[data-mono='1'] .p-discw svg,
 .p-sheet[data-mono='1'] .p-palswatch {
   filter: grayscale(1);
@@ -587,11 +587,19 @@ input[type='range'].sommelier-range::-moz-range-thumb {
 .p-hero {
   margin: 0 0 10px;
 }
-.p-hero img {
-  width: 100%;
-  display: block;
+/* v29.2: рамка героя родного ratio — точные мм пришиты в атрибуты кадра,
+   центрируется, когда сработал потолок высоты; cover — страховка от округлений. */
+.p-heroFr {
+  margin: 0 auto;
+  overflow: hidden;
   border: 1px solid var(--pe-hair);
   border-radius: 3px;
+}
+.p-heroFr img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 .p-herocap {
   display: flex;
@@ -615,26 +623,35 @@ input[type='range'].sommelier-range::-moz-range-thumb {
 .p-galsec {
   margin-top: 18px;
 }
-.p-album2 {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+/* v29.2: «умные строки» — ландшафт один на строку, портреты парами, квадрат
+   сам или в пару; высота строки = (180 − зазоры)/Σratio с потолком, при
+   срабатывании потолка строка уже всей ширины и центрируется. Рамка каждого
+   кадра = родной ratio снимка (точные мм в атрибутах), ни один пиксель не
+   обрезан; break-inside: avoid держит строку целой между страницами. */
+.p-jrows {
   margin-top: 6px;
 }
-.p-album2 figure {
-  flex: 1 1 22%;
-  min-width: 118px;
+.p-jrow {
+  display: flex;
+  justify-content: center;
+  gap: 4mm;
+  margin: 0 0 6px;
+}
+.p-jfig {
   margin: 0;
 }
-.p-album2 img {
-  width: 100%;
-  height: 55mm;
-  object-fit: cover;
-  display: block;
+.p-jfr {
+  overflow: hidden;
   border: 1px solid var(--pe-hair);
   border-radius: 2px;
 }
-.p-album2 figcaption {
+.p-jfr img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.p-jfig figcaption {
   font-size: 8px;
   color: var(--pe-dim);
   letter-spacing: 0.1em;

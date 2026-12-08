@@ -64,7 +64,7 @@ export function setCardTheme(id: CardThemeId): void {
  * (для экономии тонера и лаконичных PDF из диалога печати). */
 
 /** Версия печати — попадает в футер листа и standalone-отчёта. */
-export const PRINT_VERSION = 'v29.1';
+export const PRINT_VERSION = 'v29.2';
 
 const PRINT_MONO_KEY = 'sat-print-mono';
 

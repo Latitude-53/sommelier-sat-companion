@@ -7,6 +7,13 @@
  *
  * Инлайновые стили, сенсорная лента профиля, сжатые фото data-URL.
  * Открывается офлайн в любом браузере; при печати честно разбивается на A4.
+ *
+ * v29.2 «умные строки»: герой и альбом стр. 2 раскладываются общим с печатью
+ * модулем photoLayout.ts по родной ориентации снимков (width/height записи):
+ * рамка каждого кадра = родной ratio (ширина в мм + aspect-ratio в атрибутах),
+ * `object-fit: cover` — только страховка от округлений; ни одно фото не
+ * растягивается и не обрезается. Контент-ширина листа 680px = 180 мм =
+ * ширине контента A4-печатного листа — файл и печать совпадают.
  */
 import type { TastingRecord, PalateOverrides, PhotoAttachment } from '@/types/tasting';
 import type { PhotoRole } from '@/types/wset';
@@ -20,6 +27,7 @@ import { TYPE_WORDS, STYLE_TRIO, IDLE_TRIO, f1, ruDate, typeOf, type StyleTrio }
 import { wineColorName } from '@/lib/colorName';
 import { luminance } from '@/lib/colorQuant';
 import type { PaletteSwatch } from '@/lib/colorQuant';
+import { heroFrame, layoutAlbum, aspectRatioAttr } from '@/lib/photoLayout';
 import { PRINT_VERSION, type CardThemeId } from '@/lib/exportTheme';
 
 /* v22 hardening: + одинарная кавычка — полное закрытие атрибутного контекста
@@ -363,15 +371,24 @@ const SHEET_CSS = `
     display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; text-align:left; }
   .p-page2 { margin-top:26px; }
   .p-hero { margin:0 0 12px; }
-  .p-hero img { width:100%; display:block; border:1px solid var(--pe-hair); border-radius:3px; }
+  /* v29.2: рамка героя родного ratio — ширина в мм + aspect-ratio в атрибутах,
+     по центру; max-width:100% — экранная страховка узких окон (в печати
+     контент ровно 180 мм, рамка не сжимается). */
+  .p-heroFr { margin:0 auto; max-width:100%; overflow:hidden; border:1px solid var(--pe-hair); border-radius:3px; }
+  .p-heroFr img { width:100%; height:100%; object-fit:cover; display:block; }
   .p-herocap { display:flex; justify-content:space-between; align-items:baseline; gap:18px; margin-top:7px; }
   .p-herocap b { font-style:italic; font-weight:400; font-size:16px; }
   .p-herocap span { font-size:9px; color:var(--pe-dim); letter-spacing:.12em; text-transform:uppercase; white-space:nowrap; }
   .p-galsec { margin-top:20px; }
-  .p-album2 { display:flex; flex-wrap:wrap; gap:11px; margin-top:8px; }
-  .p-album2 figure { flex:1 1 22%; min-width:130px; margin:0; }
-  .p-album2 img { width:100%; height:200px; object-fit:cover; display:block; border:1px solid var(--pe-hair); border-radius:2px; }
-  .p-album2 figcaption { font-size:8.5px; color:var(--pe-dim); letter-spacing:.1em; text-transform:uppercase;
+  /* v29.2: «умные строки» — как в печатном листе: ландшафт один на строку,
+     портреты парами, квадрат сам или в пару; высота строки = (180 − зазоры)/
+     Σratio с потолком; рамка = родной ratio снимка; ни один пиксель не обрезан. */
+  .p-jrows { margin-top:8px; }
+  .p-jrow { display:flex; justify-content:center; gap:4mm; margin:0 0 6px; }
+  .p-jfig { margin:0; }
+  .p-jfr { max-width:100%; overflow:hidden; border:1px solid var(--pe-hair); border-radius:2px; }
+  .p-jfr img { width:100%; height:100%; object-fit:cover; display:block; }
+  .p-jfig figcaption { font-size:8.5px; color:var(--pe-dim); letter-spacing:.1em; text-transform:uppercase;
     text-align:center; margin-top:5px; }
   .p-palstrip { margin-top:14px; }
   .p-palkey { font-size:9px; letter-spacing:.2em; text-transform:uppercase; color:var(--pe-accent); font-weight:700; margin-bottom:5px; }
@@ -389,7 +406,7 @@ ${CARD_CSS}
   @media print {
     body { background:#fff; }
     .sheet { box-shadow:none; margin:0; max-width:none; padding:0; border-top:none; }
-    .p-sechead, .kvgrid, .p-eyegrid, .p-palgrid, .p-assoc, .p-hero, .p-album2 figure, .p-factsbar, .brow, .p-palstrip { break-inside:avoid; page-break-inside:avoid; }
+    .p-sechead, .kvgrid, .p-eyegrid, .p-palgrid, .p-assoc, .p-hero, .p-jrow, .p-factsbar, .brow, .p-palstrip { break-inside:avoid; page-break-inside:avoid; }
     .p-page2 { break-before:page; page-break-before:always; margin-top:0; }
     @page { size:A4 portrait; margin:12mm 15mm; }
   }
@@ -507,6 +524,11 @@ export function buildStandaloneHtml(
   const hero = moodboard ?? (cardPhoto ? { p: cardPhoto, src: safePhotoSrc(cardPhoto.dataUrl) ?? '' } : null) ?? validPhotos[0] ?? null;
   const album = validPhotos.filter((x) => x.p.id !== hero?.p.id);
   const heroCap = record.media.image || d.title;
+  /* v29.2: точные мм-рамки — герой по родному ratio, альбом «умными строками».
+   * Общий модуль с печатным листом — файл и печать совпадают. */
+  const heroF = hero ? heroFrame(hero.p) : null;
+  const albumRows = layoutAlbum(album.map((x) => x.p));
+  const srcById = new Map(album.map((x) => [x.p.id, x.src] as const));
 
   const page2 = validPhotos.length > 0
     ? `<div class="p-page2">
@@ -514,8 +536,10 @@ export function buildStandaloneHtml(
           <span class="p-kicker">${esc(T('Визуальная страница'))} · ${esc(T('Мудборд и фотоальбом'))}</span>
           <span class="p-mrec">${esc(recLine)}</span>
         </div>
-        ${hero ? `<figure class="p-hero">
-          <img src="${hero.src}" alt="${esc(T(PHOTO_CAPTIONS[hero.p.role]))}" style="object-position:${PHOTO_POS[hero.p.role]};height:420px">
+        ${hero && heroF ? `<figure class="p-hero">
+          <div class="p-heroFr" style="width:${heroF.wMm}mm;aspect-ratio:${aspectRatioAttr(hero.p.width, hero.p.height)}">
+            <img src="${hero.src}" alt="${esc(T(PHOTO_CAPTIONS[hero.p.role]))}" style="object-position:${PHOTO_POS[hero.p.role]}">
+          </div>
           <figcaption class="p-herocap"><b>${esc(heroCap)}</b><span>${esc(T(PHOTO_CAPTIONS[hero.p.role]))}${record.media.image ? ` · ${esc(T('из ассоциативного образа'))}` : ''}</span></figcaption>
         </figure>` : ''}
         ${mbPalette && mbPalette.length > 0 ? `<div class="p-palstrip">
@@ -530,9 +554,13 @@ export function buildStandaloneHtml(
         </div>` : ''}
         ${album.length > 0 ? `<div class="p-galsec">
           <div class="p-sechead"><span class="p-sectitle">${esc(T('Фотоальбом'))}</span><span class="p-secrule"></span><span class="p-secnum">${album.length}</span></div>
-          <div class="p-album2">${album
+          <div class="p-jrows">${albumRows
             .map(
-              (x) => `<figure><img src="${x.src}" alt="${esc(T(PHOTO_CAPTIONS[x.p.role]))}" style="object-position:${PHOTO_POS[x.p.role]}"><figcaption>${esc(T(PHOTO_CAPTIONS[x.p.role]))}</figcaption></figure>`,
+              (row) => `<div class="p-jrow">${row.frames
+                .map(
+                  (f) => `<figure class="p-jfig"><div class="p-jfr" style="width:${f.wMm}mm;aspect-ratio:${aspectRatioAttr(f.photo.width, f.photo.height)}"><img src="${srcById.get(f.photo.id) ?? ''}" alt="${esc(T(PHOTO_CAPTIONS[f.photo.role]))}" style="object-position:${PHOTO_POS[f.photo.role]}"></div><figcaption>${esc(T(PHOTO_CAPTIONS[f.photo.role]))}</figcaption></figure>`,
+                )
+                .join('')}</div>`,
             )
             .join('')}</div>
         </div>` : ''}

@@ -18,6 +18,15 @@
  * а не вина». Расчёт — общий хук usePhotoPalette (кэш по id фото, без
  * дублирования с карточкой «Ассоциации»); в ч/б свотчи grayscale вместе с фото.
  *
+ * v29.2 «умные строки»: фото больше не растягиваются и не режутся. Герой и
+ * альбом стр. 2 раскладываются по родной ориентации снимка (width/height
+ * из записи, фотоLayout.ts): герой — рамка родного ratio (ландшафт 70 мм,
+ * портрет/квадрат — уже и выше, по центру); альбом — justified rows
+ * (ландшафт один на строку, портреты парами, квадрат сам или в пару),
+ * высота строки = (180 − зазоры)/Σratio с потолком, рамка = родной ratio,
+ * cover — только страховка от округлений печатного движка. Один и тот же
+ * фотоLayout обслуживает и standalone HTML — файл и печать совпадают.
+ *
  * Пустые блоки сворачиваются в «—». Рендерится в .print-root (скрыт на экране,
  * показывается только при печати). `break-inside: avoid` на логических секциях.
  */
@@ -33,6 +42,7 @@ import { f1, ruDate } from '@/lib/passport';
 import { wineColorName } from '@/lib/colorName';
 import { luminance } from '@/lib/colorQuant';
 import { usePhotoPalette } from '@/lib/usePhotoPalette';
+import { heroFrame, layoutAlbum } from '@/lib/photoLayout';
 import { PRINT_VERSION } from '@/lib/exportTheme';
 import { T, getTrLang } from '@/lib/tr';
 
@@ -190,6 +200,9 @@ export function PrintableTastingSheet({
   /* v29.1: палитра строится ТОЛЬКО из мудборда (как №29 в приложении);
    * мудборд при наличии — всегда герой, стрип живёт под его капцией. */
   const mbPalette = usePhotoPalette(moodboard);
+  /* v29.2: точные мм-рамки — герой по родному ratio, альбом «умными строками». */
+  const heroF = hero ? heroFrame(hero) : null;
+  const albumRows = layoutAlbum(album);
 
   const footVer = (
     <div className="p-footver">
@@ -348,13 +361,19 @@ export function PrintableTastingSheet({
             <span className="p-mrec">{recLine}</span>
           </div>
 
-          {hero && (
+          {hero && heroF && (
             <figure className="p-hero">
-              <img
-                src={hero.dataUrl}
-                alt={T(PHOTO_CAPTIONS[hero.role])}
-                style={{ objectPosition: PHOTO_POS[hero.role], height: '148mm' }}
-              />
+              {/* v29.2: рамка родного ratio, точные мм; cover — страховка от округлений. */}
+              <div
+                className="p-heroFr"
+                style={{ width: `${heroF.wMm}mm`, height: `${heroF.hMm}mm` }}
+              >
+                <img
+                  src={hero.dataUrl}
+                  alt={T(PHOTO_CAPTIONS[hero.role])}
+                  style={{ objectPosition: PHOTO_POS[hero.role] }}
+                />
+              </div>
               <figcaption className="p-herocap">
                 <b>{heroCap}</b>
                 <span>
@@ -390,12 +409,27 @@ export function PrintableTastingSheet({
           {album.length > 0 && (
             <section className="p-galsec">
               <SecHead n={String(album.length)} title={T('Фотоальбом')} />
-              <div className="p-album2">
-                {album.map((p) => (
-                  <figure key={p.id} className="pb-avoid">
-                    <img src={p.dataUrl} alt={T(PHOTO_CAPTIONS[p.role])} style={{ objectPosition: PHOTO_POS[p.role] }} />
-                    <figcaption>{T(PHOTO_CAPTIONS[p.role])}</figcaption>
-                  </figure>
+              {/* v29.2: «умные строки» — ландшафт один, портреты парами,
+                  рамка = родной ratio, ни один пиксель не обрезан. */}
+              <div className="p-jrows">
+                {albumRows.map((row, i) => (
+                  <div key={i} className={`p-jrow pb-avoid${row.full ? ' p-jrow-full' : ''}`}>
+                    {row.frames.map((f) => (
+                      <figure key={f.photo.id} className="p-jfig">
+                        <div
+                          className="p-jfr"
+                          style={{ width: `${f.wMm}mm`, height: `${f.hMm}mm` }}
+                        >
+                          <img
+                            src={f.photo.dataUrl}
+                            alt={T(PHOTO_CAPTIONS[f.photo.role])}
+                            style={{ objectPosition: PHOTO_POS[f.photo.role] }}
+                          />
+                        </div>
+                        <figcaption>{T(PHOTO_CAPTIONS[f.photo.role])}</figcaption>
+                      </figure>
+                    ))}
+                  </div>
                 ))}
               </div>
             </section>
